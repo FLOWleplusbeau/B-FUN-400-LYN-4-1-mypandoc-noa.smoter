@@ -4,11 +4,12 @@ import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
 
 usage :: String
-usage = "USAGE: ./imageCompressor -n N -l L -f F\n\
+usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
         \\n\
-        \\tN number of colors in the final image\n\
-        \\tL convergence limit\n\
-        \\tF path to the file containing the colors of the pixels"
+        \\tifile path to the file to convert\n\
+        \\toformat output format (xml, json, markdown)\n\
+        \\tofile path to the output file\n\
+        \\tiformat input format (xml, json, markdown)"
 
 main :: IO ()
 main = do
