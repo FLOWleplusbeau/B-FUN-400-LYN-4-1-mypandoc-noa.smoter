@@ -1,6 +1,7 @@
 module Main (main) where
-import Conf (getOpts, defaultConf, path)
-
+import Conf (getOpts, defaultConf)
+import System.Environment (getArgs)
+import System.Exit (exitWith, ExitCode(ExitFailure))
 
 usage :: String
 usage = "USAGE: ./imageCompressor -n N -l L -f F\n\
@@ -14,5 +15,5 @@ main = do
     args <- getArgs
     let pConf = getOpts defaultConf args
     case pConf of
-        Just conf -> putStrLn conf
+        Just conf -> print conf
         Nothing -> putStrLn usage >> exitWith (ExitFailure 84)
