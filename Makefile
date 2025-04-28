@@ -16,8 +16,10 @@ clean:
 	@stack clean
 
 fclean:
-	@stack purge
 	@rm -rf ${TARGET}
+
+tests_run:
+	@stack test
 
 re : fclean all
 
