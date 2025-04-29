@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Parseur (FileType(..), parseTitleOnly)
+import Parser.Parseur (FileType(..), parseTitleOnly)
 import Conf (getOpts, defaultConf, Conf(..))
 import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
@@ -33,7 +33,7 @@ main =
         Just conf  -> do
           txt <- readFile (ifile conf)
           let ftype = maybe (strToType "markdown") strToType (iformat conf)
-          case Parseur.parseTitleOnly ftype txt of
+          case Parser.Parseur.parseTitleOnly ftype txt of
             Right doc -> print doc
             Left err  -> putStrLn ("Error: " ++ err)
                       >> exitWith (ExitFailure 84)

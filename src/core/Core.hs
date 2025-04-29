@@ -8,7 +8,7 @@
 ----------------------------------------------------------------
 -- MODULE EXPORTS
 ----------------------------------------------------------------
-module Core
+module Core.Core
   ( ---------------------------  type & runner
     Parser(..)                -- expose le constructeur et runParser
   , runParser

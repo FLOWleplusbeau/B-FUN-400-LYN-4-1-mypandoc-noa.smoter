@@ -1,4 +1,4 @@
-module Ast
+module Core.Ast
   ( Document(..)
   , Header(..)
   , Block(..)

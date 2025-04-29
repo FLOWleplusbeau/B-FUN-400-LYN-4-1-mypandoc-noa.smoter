@@ -5,14 +5,14 @@
 -- Parser
 -}
 
-module Parseur
+module Parser.Parseur
     ( FileType(..)  -- Removed the extra comma here
     , parseTitleOnly
     ) where
 
 import Data.Char (isSpace, isAlpha)
-import Ast 
-import Core (Parser(..), runParser, charP, stringP, anyChar, satisfy,
+import Core.Ast 
+import Core.Core (Parser(..), runParser, charP, stringP, anyChar, satisfy,
                 between, manyTill, takeTill, sepBy, skipSpaces,
                 openTag, closeTag, quotedString, jsonKey, newline)
 import Control.Applicative (Alternative(..), many, some, (<|>))
@@ -35,7 +35,7 @@ data FileType = Markdown | XML | JSON
 
 
 mdTitle :: Parser String
-mdTitle =  do dbg
+mdTitle = dbg "mdTitle" $ do
       _   <- stringP "---" *> newline
       raw <- manyTill anyChar (newline *> stringP "---")
       pure (extractTitle raw)
@@ -68,8 +68,7 @@ xmlTitle = ( do
 jsonTitle :: Parser String
 jsonTitle =
   jsonKey "title" *> quotedString
-  & 
-
+  
 
 ------------------------------------------------------------
 -- 2 · top dispatch
