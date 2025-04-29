@@ -1,7 +1,10 @@
 module Main (main) where
 
-import Parser.Parseur (FileType(..), parseTitleOnly)
 import Conf (getOpts, defaultConf, Conf(..))
+import Parser.Parsing(parserDocument)
+import Core.Ast (FileType(..))
+import Core.Library (runParser)
+
 import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
 
@@ -25,16 +28,15 @@ strToType s = case map toLower s of
   _          -> Markdown
 
 main :: IO ()
-main =
-  ( do
-      args <- getArgs
-      case getOpts defaultConf args of
-        Nothing    -> putStrLn usage >> exitWith (ExitFailure 84)
-        Just conf  -> do
-          txt <- readFile (ifile conf)
-          let ftype = maybe (strToType "markdown") strToType (iformat conf)
-          case Parser.Parseur.parseTitleOnly ftype txt of
-            Right doc -> print doc
-            Left err  -> putStrLn ("Error: " ++ err)
-                      >> exitWith (ExitFailure 84)
-  )
+main = do
+  args <- getArgs
+  case getOpts defaultConf args of
+    Nothing   -> putStrLn usage >> exitWith (ExitFailure 84)
+    Just conf -> do
+      txt <- readFile (ifile conf)                -- contenu du fichier
+      let ftype  = maybe Markdown strToType (iformat conf)
+          parser = parserDocument ftype            -- Parser Document
+      case runParser parser txt of               -- >>> Maybe (Document,String)
+        Just (doc, _) -> putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
+        Nothing       -> putStrLn "Parse error"  -- échec : code 84
+               >> exitWith (ExitFailure 84)
