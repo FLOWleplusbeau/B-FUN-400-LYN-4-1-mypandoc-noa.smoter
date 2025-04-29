@@ -27,7 +27,7 @@ library
   exposed-modules:
       Conf
       Core.Ast
-      Core.Core
+      Core.Library
       Parser.Json
       Parser.Markdown
       Parser.Parseur

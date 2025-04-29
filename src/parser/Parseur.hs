@@ -12,10 +12,7 @@ module Parser.Parseur
 
 import Data.Char (isSpace, isAlpha)
 import Core.Ast 
-import Core.Core (Parser(..), runParser, charP, stringP, anyChar, satisfy,
-                between, manyTill, takeTill, sepBy, skipSpaces,
-                openTag, closeTag, quotedString, jsonKey, newline)
-import Control.Applicative (Alternative(..), many, some, (<|>))
+import Core.Library
 
 import Data.List (isPrefixOf)
 import Data.Char (toLower)

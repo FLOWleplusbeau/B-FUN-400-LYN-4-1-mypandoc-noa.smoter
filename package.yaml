@@ -37,8 +37,8 @@ library:
   source-dirs: src
   exposed-modules:
     - Conf
-    - Core.Core
     - Core.Ast
+    - Core.Library
     - Parser.Parseur
     - Parser.Json
     - Parser.Markdown
