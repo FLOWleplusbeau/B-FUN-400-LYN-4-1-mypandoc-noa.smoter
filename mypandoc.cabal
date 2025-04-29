@@ -30,7 +30,7 @@ library
       Core.Library
       Parser.Json
       Parser.Markdown
-      Parser.Parseur
+      Parser.Parsing
       Parser.XML
       Setter.Markdown
       Setter.Json

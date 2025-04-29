@@ -1,9 +1,14 @@
 module Core.Ast
-  ( Document(..)
+  ( FileType(..)
+  , Document(..)
   , Header(..)
   , Block(..)
   , Inline(..)
   ) where
+
+
+data FileType = Markdown | XML | JSON
+  deriving (Show, Eq)
 
 data Document = Document Header [Block]
   deriving (Show, Eq)
@@ -15,18 +20,17 @@ data Header   = Header { title :: [Inline]
 
 data Block
   = Para      [Inline]
-  | Section   (Maybe [Inline]) [Block]
+  | Section   Int (Maybe [Inline]) [Block]
   | CodeBlock String
-  | BulletList [[Block]]
+  | BulletList [Block]
   deriving (Show, Eq)
 
 
 data Inline
   = Str String
-  | Subtitle [Inline] Int
   | Emph [Inline]
   | Strong [Inline]
-  | Underline [Inline]
+  | Uinderline [Inline]
   | CodeInline String
   | Link  [Inline] String
   | Image [Inline] String

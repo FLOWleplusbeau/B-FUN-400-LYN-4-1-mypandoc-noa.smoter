@@ -39,7 +39,7 @@ library:
     - Conf
     - Core.Ast
     - Core.Library
-    - Parser.Parseur
+    - Parser.Parsing
     - Parser.Json
     - Parser.Markdown
     - Parser.XML

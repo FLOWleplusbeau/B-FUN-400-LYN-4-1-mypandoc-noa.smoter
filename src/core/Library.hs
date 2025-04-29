@@ -2,25 +2,48 @@
 -- EPITECH PROJECT, 2025
 -- B-FUN-400-LYN-4-1-mypandoc-noa.smoter
 -- File description:
--- Core  –  parsing mini-framework of the lib
+-- Library  –  parsing mini-framework of the lib
 -}
 
 module Core.Library
-  ( ---------------------------  type & runner
-    Parser(..)                -- 1. type parser and constructor 
+  ( traceP                    -- debuger
+   ---------------------------  type & runner
+  , Parser(..)                -- 1. type parser and constructor 
     ---------------------------  2. based atoms
   , charP, stringP, anyChar, satisfy, digit, hexDigit
   , entity, lookAhead, eof
     ---------------------------  3. combinators
-  , between, manyTill, sepBy, optional
+  , between, manyTill, takeTill ,sepBy, optional
     ---------------------------  4. helpers 
+  , trim, extractMeta, strToInline
     ---------------------------  5. specific atoms XML / JSON / Markdown
   , openTag, closeTag
   , quotedString, jsonKey, newline, skipSpaces
   ) where
 
 import Control.Applicative (Alternative(..), (<|>))
-import Data.Char            (isSpace, isAlpha)
+import Data.Char            (isSpace, isAlpha, toLower)
+import Data.List           (isPrefixOf)
+
+import Core.Ast (Inline(..))
+
+---------------------------------------------------------------
+-- Help debuger in need 
+import Debug.Trace (trace)
+
+traceP :: Show a => String -> Parser a -> Parser a
+traceP lbl (Parser p) = Parser $ \s ->
+  case p s of
+    Nothing     ->
+      trace (lbl ++ " ❌ fail on: " ++ take 40 s) Nothing
+    Just (x, r) ->
+      trace (lbl ++ " ✅ ok: " ++ lbl ++ " -> " ++ show x 
+           ++ ", rest: " ++ take 42 r ++ "...") $
+      Just (x, r)
+
+---------------------------------------------------------------
+
+
 
 ----------------------------------------------------------------
 -- 1. type parser
@@ -139,6 +162,10 @@ manyTill :: Parser a -> Parser end -> Parser [a]
 manyTill p end = go
   where go = (end *> pure []) <|> ((:) <$> p <*> go)
 
+-- 3.4.1 takeTill : parse a string until another string without consum the last string
+takeTill :: Parser end -> Parser String
+takeTill end = manyTill anyChar (lookAhead end)
+
 -- 3.5 sepBy : parse a string separated by another string
 sepBy :: Parser a -> Parser sep -> Parser [a]
 sepBy p sep = (:) <$> p <*> many (sep *> p) <|> pure []
@@ -152,7 +179,29 @@ optional p = (Just <$> p) <|> pure Nothing
 -- 4. helpers
 ------------------------------------------------------------------------
 
+-- trim : remove leading and trailing spaces (better for parsing title for example)
+trim :: String -> String
+trim = dropWhile isSpace
+     . reverse
+     . dropWhile isSpace
+     . reverse
 
+-- extractMeta : extract the meta data from a string (key:value) -> get the value
+extractMeta :: String      -- ^ clé (“title”, “author”, “date”)
+            -> String      -- ^ bloc compris entre les deux `---`
+            -> Maybe String
+extractMeta key raw =
+  let key'   = map toLower key ++ ":"
+      match  l = key' `isPrefixOf`
+                 map toLower (dropWhile isSpace l)
+      pick l = trim $ drop 1 $ dropWhile (/= ':') l
+  in case filter match (lines raw) of
+       (l:_) -> Just (pick l)
+       []    -> Nothing
+
+-- strToInline parse a string to an Inline
+strToInline :: String -> [Inline]
+strToInline txt = [Str txt]
 
 ------------------------------------------------------------------------
 -- 5. specific atoms XML / JSON / Markdown
