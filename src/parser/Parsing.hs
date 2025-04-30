@@ -17,26 +17,24 @@ import Parser.Markdown
 import Parser.Json
 import Parser.XML
 
--- parserDocument :: FileType -> Parser Document
--- parserDocument typeF = Document  <$> parserHeader typeF
---                                 -- <*> parserBlocks typeF
---                                 <* eof
-
 parserDocument :: FileType -> Parser Document
-parserDocument typeF = traceP "Document" $
-    Document  <$> parserHeader typeF
-                                <*> pure []
-                                -- <* eof
+parserDocument typeF = Document  <$> parserHeader typeF
+                                <*> parserBlocks typeF
+                                <* eof
+
+-- parserDocument :: FileType -> Parser Document
+-- parserDocument typeF = traceP "Document" $
+--     Document  <$> parserHeader typeF
+--                                 <*> pure []
+--                                 -- <* eof
 
 parserHeader :: FileType -> Parser Header
 parserHeader Markdown = traceP "Header" $ mdHeader
 -- parserHeader XML      = xmlHeader
 -- parserHeader JSON     = jsonHeader
--- parserHeader _ = fail "Unknown file type"
 
 
--- parserBlocks :: FileType -> Parser [Block]
--- parserBlocks Markdown = many mdBlock <* eof
--- parserBlocks XML      = many xmlBlock <* eof
--- parserBlocks JSON     = many jsonBlock <* eof
--- parserBlocks _ = fail "Unknown file type"
+parserBlocks :: FileType -> Parser [Block]
+parserBlocks Markdown = mdBlocks
+-- parserBlocks XML      = xmlBlocks
+-- parserBlocks JSON     = jsonBlocks
