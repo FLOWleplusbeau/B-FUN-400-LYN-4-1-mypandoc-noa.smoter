@@ -30,7 +30,7 @@ data Conf = Conf
   { ifile :: String
   , oformat :: FileType
   , ofile :: Maybe String
-  , iformat :: Maybe String
+  , iformat :: FileType
   } deriving (Show)
 
 defaultConf :: MConf
@@ -64,9 +64,13 @@ validate conf =
     if validateIfile (mifile conf) && validateOformat (moformat conf)
     then do
         i <- mifile conf
-        f <- moformat conf
-        t <- strToType f
-        return Conf { ifile = i, oformat = t, ofile = mofile conf, iformat = miformat conf}
+        ofo <- moformat conf
+        ifo <- case miformat conf of
+                Just string -> return string
+                Nothing -> return "markdown"
+        ot <- strToType ofo
+        it <- strToType ifo
+        return Conf { ifile = i, oformat = ot, ofile = mofile conf, iformat = it}
     else Nothing
 
 getOpts :: MConf -> [String] -> Maybe Conf

@@ -30,7 +30,7 @@ main = do
     Nothing   -> putStrLn usage >> exitWith (ExitFailure 84)
     Just conf -> do
       txt <- readFile (ifile conf)                -- contenu du fichier
-      let parser = parserDocument (oformat conf)  -- Parser Document
+      let parser = parserDocument (iformat conf)  -- Parser Document
       case runParser parser txt of                -- >>> Maybe (Document,String)
         Just (doc, _) -> putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
         Nothing       -> putStrLn "Parse error"  -- échec : code 84
