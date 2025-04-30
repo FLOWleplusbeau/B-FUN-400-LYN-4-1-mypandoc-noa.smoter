@@ -15,9 +15,6 @@ import Core.Library (runParser)
 import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
 
-import Data.Char (toLower)
-
-
 usage :: String
 usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
         \\n\
@@ -26,14 +23,6 @@ usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
         \\tofile path to the output file\n\
         \\tiformat input format (xml, json, markdown)"
 
-
-strToType :: String -> FileType
-strToType s = case map toLower s of
-  "markdown" -> Markdown
-  "xml"      -> XML
-  "json"     -> JSON
-  _          -> Markdown
-
 main :: IO ()
 main = do
   args <- getArgs
@@ -41,9 +30,8 @@ main = do
     Nothing   -> putStrLn usage >> exitWith (ExitFailure 84)
     Just conf -> do
       txt <- readFile (ifile conf)                -- contenu du fichier
-      let ftype  = maybe Markdown strToType (iformat conf)
-          parser = parserDocument ftype            -- Parser Document
-      case runParser parser txt of               -- >>> Maybe (Document,String)
+      let parser = parserDocument (oformat conf)  -- Parser Document
+      case runParser parser txt of                -- >>> Maybe (Document,String)
         Just (doc, _) -> putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
         Nothing       -> putStrLn "Parse error"  -- échec : code 84
                >> exitWith (ExitFailure 84)
