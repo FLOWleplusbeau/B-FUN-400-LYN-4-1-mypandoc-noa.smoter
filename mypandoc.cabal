@@ -26,6 +26,16 @@ source-repository head
 library
   exposed-modules:
       Conf
+      Core.Ast
+      Core.Library
+      Parser.Json
+      Parser.Markdown
+      Parser.Parsing
+      Parser.XML
+      Render.Markdown
+      Render.Json
+      Render.XML
+      
   other-modules:
       Paths_mypandoc
   autogen-modules:

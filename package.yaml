@@ -21,7 +21,6 @@ description:         Please see the README on GitHub at <https://github.com/gith
 
 dependencies:
 - base >= 4.7 && < 5
-- hspec
 
 ghc-options:
 - -Wall
@@ -36,6 +35,18 @@ ghc-options:
 
 library:
   source-dirs: src
+  exposed-modules:
+    - Conf
+    - Core.Ast
+    - Core.Library
+    - Parser.Parsing
+    - Parser.Json
+    - Parser.Markdown
+    - Parser.XML
+    - Render.Markdown
+    - Render.Json
+    - Render.XML
+  other-modules: []
 
 executables:
   mypandoc:
