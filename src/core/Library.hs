@@ -13,7 +13,7 @@ module Core.Library
   , charP, stringP, anyChar, satisfy, digit, hexDigit
   , entity, lookAhead, eof
     ---------------------------  3. combinators
-  , between, manyTill, takeTill ,sepBy, optional
+  , between, betweenConsume, manyTill, takeTill, someTill ,sepBy, optional, notFollowedBy
     ---------------------------  4. helpers 
   , trim, extractMeta, strToInline
     ---------------------------  5. specific atoms XML / JSON / Markdown
@@ -38,7 +38,7 @@ traceP lbl (Parser p) = Parser $ \s ->
       trace (lbl ++ " ❌ fail on: " ++ take 40 s) Nothing
     Just (x, r) ->
       trace (lbl ++ " ✅ ok: " ++ lbl ++ " -> " ++ show x 
-           ++ ", rest: " ++ take 42 r ++ "...") $
+           ++ ", rest: " ++ take 100 r ++ "...") $
       Just (x, r)
 
 ---------------------------------------------------------------
@@ -153,9 +153,19 @@ eof = Parser $ \s ->
 -- 3. combinators
 ----------------------------------------------------------------
 
--- 3.1 between : parse a string between two other strings
+-- 3.1.1 between : parse a string between two other strings
 between :: Parser open -> Parser close -> Parser a -> Parser a
 between open close body = open *> body <* close
+
+-- 3.1.2 betweenConsume : parse a string between two other strings and consume the input
+betweenConsume :: Parser open -> Parser close -> Parser a -> Parser a
+betweenConsume open close p = do
+  _ <- lookAhead open
+  _ <- open
+  x <- p
+  _ <- lookAhead close
+  _ <- close
+  pure x
 
 -- 3.4 manyTill : parse a string until another string
 manyTill :: Parser a -> Parser end -> Parser [a]
@@ -166,6 +176,10 @@ manyTill p end = go
 takeTill :: Parser end -> Parser String
 takeTill end = manyTill anyChar (lookAhead end)
 
+-- 3.4.2 someTill 
+someTill :: Parser a -> Parser end -> Parser [a]
+someTill p end = (:) <$> p <*> manyTill p end
+
 -- 3.5 sepBy : parse a string separated by another string
 sepBy :: Parser a -> Parser sep -> Parser [a]
 sepBy p sep = (:) <$> p <*> many (sep *> p) <|> pure []
@@ -174,6 +188,12 @@ sepBy p sep = (:) <$> p <*> many (sep *> p) <|> pure []
 optional :: Parser a -> Parser (Maybe a)
 optional p = (Just <$> p) <|> pure Nothing
 
+-- 3.7 notFollowedBy : parse a string that is not followed by another string
+notFollowedBy :: Parser a -> Parser ()
+notFollowedBy p = Parser $ \s ->
+  case runParser p s of
+    Nothing -> Just ((), s)
+    Just _  -> Nothing
 
 ------------------------------------------------------------------------
 -- 4. helpers

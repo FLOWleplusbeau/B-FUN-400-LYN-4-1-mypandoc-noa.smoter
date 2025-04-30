@@ -22,15 +22,15 @@ data Block
   = Para      [Inline]
   | Section   Int (Maybe [Inline]) [Block]
   | CodeBlock String
-  | BulletList [Block]
+  | BulletList [[Block]]
   deriving (Show, Eq)
 
 
 data Inline
   = Str String
-  | Emph [Inline]
-  | Strong [Inline]
-  | Uinderline [Inline]
+  | Bold [Inline]
+  | Italic [Inline]
+  | Underline [Inline]
   | CodeInline String
   | Link  [Inline] String
   | Image [Inline] String
