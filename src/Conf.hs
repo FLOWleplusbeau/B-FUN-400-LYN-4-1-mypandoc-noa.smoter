@@ -30,7 +30,7 @@ data Conf = Conf
   { ifile :: String
   , oformat :: FileType
   , ofile :: Maybe String
-  , iformat :: Maybe String
+  , iformat :: FileType
   } deriving (Show)
 
 defaultConf :: MConf
@@ -43,10 +43,14 @@ defaultConf = MConf {
 
 strToType :: String -> Maybe FileType
 strToType s = case map toLower s of
+  "md"       -> Just Markdown
   "markdown" -> Just Markdown
   "xml"      -> Just XML
   "json"     -> Just JSON
   _          -> Nothing
+
+parseFileType :: String -> String
+parseFileType filename = reverse (takeWhile (/= '.') (reverse filename))
 
 validateIfile :: Maybe String -> Bool
 validateIfile (Just _)  = True
@@ -64,9 +68,13 @@ validate conf =
     if validateIfile (mifile conf) && validateOformat (moformat conf)
     then do
         i <- mifile conf
-        f <- moformat conf
-        t <- strToType f
-        return Conf { ifile = i, oformat = t, ofile = mofile conf, iformat = miformat conf}
+        ofo <- moformat conf
+        ifo <- case miformat conf of
+                Just string -> return string
+                Nothing -> return (parseFileType i)
+        ot <- strToType ofo
+        it <- strToType ifo
+        return Conf { ifile = i, oformat = ot, ofile = mofile conf, iformat = it}
     else Nothing
 
 getOpts :: MConf -> [String] -> Maybe Conf
