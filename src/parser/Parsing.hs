@@ -29,7 +29,7 @@ parserDocument typeF = Document  <$> parserHeader typeF
 --                                 -- <* eof
 
 parserHeader :: FileType -> Parser Header
-parserHeader Markdown = traceP "Header" $ mdHeader
+parserHeader Markdown = mdHeader
 -- parserHeader XML      = xmlHeader
 -- parserHeader JSON     = jsonHeader
 

@@ -100,7 +100,7 @@ mdPara = Para <$> someTill mdInline (newline <|> lookAhead eof)
 -- Inline parsers
 
 mdInline :: Parser Inline
-mdInline =
+mdInline = -- traceP "mdInline" $
     mdBold
     <|> mdItalic
     <|> mdUnderline
@@ -111,7 +111,7 @@ mdInline =
 
 
 mdBold :: Parser Inline
-mdBold = traceP "mdBold" $
+mdBold = -- traceP "mdBold" $
   Bold <$> betweenConsume 
     (stringP "**") 
     (stringP "**") 
