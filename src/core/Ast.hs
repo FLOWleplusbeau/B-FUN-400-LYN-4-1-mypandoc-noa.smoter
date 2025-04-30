@@ -1,3 +1,10 @@
+{-
+-- EPITECH PROJECT, 2025
+-- B-FUN-400-LYN-4-1-mypandoc-noa.smoter
+-- File description:
+-- Ast - Abstract Syntax Tree 
+-}
+
 module Core.Ast
   ( FileType(..)
   , Document(..)

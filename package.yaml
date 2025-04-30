@@ -43,9 +43,9 @@ library:
     - Parser.Json
     - Parser.Markdown
     - Parser.XML
-    - Setter.Markdown
-    - Setter.Json
-    - Setter.XML
+    - Render.Markdown
+    - Render.Json
+    - Render.XML
   other-modules: []
 
 executables:
