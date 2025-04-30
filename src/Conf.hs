@@ -48,6 +48,9 @@ strToType s = case map toLower s of
   "json"     -> Just JSON
   _          -> Nothing
 
+parseFileType :: String -> String
+parseFileType filename = reverse (takeWhile (/= '.') (reverse filename))
+
 validateIfile :: Maybe String -> Bool
 validateIfile (Just _)  = True
 validateIfile Nothing   = False
@@ -67,7 +70,7 @@ validate conf =
         ofo <- moformat conf
         ifo <- case miformat conf of
                 Just string -> return string
-                Nothing -> return "markdown"
+                Nothing -> return (parseFileType i)
         ot <- strToType ofo
         it <- strToType ifo
         return Conf { ifile = i, oformat = ot, ofile = mofile conf, iformat = it}
