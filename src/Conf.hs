@@ -16,6 +16,9 @@ module Conf(
     ,iformat
 ) where
 
+import Core.Ast (FileType(..))
+import Data.Char (toLower)
+
 data MConf = MConf
   { mifile :: Maybe String
   , moformat :: Maybe String
@@ -25,7 +28,7 @@ data MConf = MConf
 
 data Conf = Conf
   { ifile :: String
-  , oformat :: String
+  , oformat :: FileType
   , ofile :: Maybe String
   , iformat :: Maybe String
   } deriving (Show)
@@ -38,13 +41,23 @@ defaultConf = MConf {
     miformat = Nothing
 }
 
+strToType :: String -> Maybe FileType
+strToType s = case map toLower s of
+  "markdown" -> Just Markdown
+  "xml"      -> Just XML
+  "json"     -> Just JSON
+  _          -> Nothing
+
 validateIfile :: Maybe String -> Bool
 validateIfile (Just _)  = True
 validateIfile Nothing   = False
 
 validateOformat:: Maybe String -> Bool
-validateOformat (Just _) = True
-validateOformat Nothing  = False
+validateOformat (Just string) =
+    case strToType string of
+        Just _  -> True
+        Nothing -> False
+validateOformat Nothing = False
 
 validate :: MConf -> Maybe Conf
 validate conf =
@@ -52,7 +65,8 @@ validate conf =
     then do
         i <- mifile conf
         f <- moformat conf
-        return Conf { ifile = i, oformat = f, ofile = mofile conf, iformat = miformat conf}
+        t <- strToType f
+        return Conf { ifile = i, oformat = t, ofile = mofile conf, iformat = miformat conf}
     else Nothing
 
 getOpts :: MConf -> [String] -> Maybe Conf
