@@ -43,6 +43,7 @@ defaultConf = MConf {
 
 strToType :: String -> Maybe FileType
 strToType s = case map toLower s of
+  "md"       -> Just Markdown
   "markdown" -> Just Markdown
   "xml"      -> Just XML
   "json"     -> Just JSON
