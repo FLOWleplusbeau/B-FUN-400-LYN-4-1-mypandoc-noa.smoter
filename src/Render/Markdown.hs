@@ -39,12 +39,12 @@ renderBlocks = concatMap renderBlock
 
 renderBlock :: Block -> String
 renderBlock (Para inlines)             = renderInlines inlines ++ "\n\n"
-renderBlock (Section level title subs) = 
+renderBlock (Section level title subs) =
     replicate level '#' ++ " " ++ renderInlinesOpt title ++
     "\n\n" ++ renderBlocks subs
-renderBlock (CodeBlock content)        = 
+renderBlock (CodeBlock content)        =
     "```\n" ++ content ++ "```\n\n"
-renderBlock (BulletList items)         = 
+renderBlock (BulletList items)         =
     concatMap renderListItem items ++ "\n"
 
 renderListItem :: [Block] -> String
@@ -67,7 +67,8 @@ renderInline (Italic inlines)    = "*" ++ renderInlines inlines ++ "*"
 renderInline (Bold inlines)  = "**" ++ renderInlines inlines ++ "**"
 renderInline (Underline inlines) = "__" ++ renderInlines inlines ++ "__"
 renderInline (CodeInline code) = "`" ++ code ++ "`"
-renderInline (Link inlines url) = 
+renderInline (Link inlines url) =
     "[" ++ renderInlines inlines ++ "](" ++ url ++ ")"
-renderInline (Image inlines url) = 
+renderInline (Image inlines url) =
     "![" ++ renderInlines inlines ++ "](" ++ url ++ ")"
+renderInline (Quote inlines) = "> " ++ renderInlines inlines

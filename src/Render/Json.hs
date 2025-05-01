@@ -84,7 +84,7 @@ renderListItem blocks =
 
 renderBlockInList :: Block -> String
 renderBlockInList (Para inlines) =
-    "[\n" ++ 
+    "[\n" ++
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
     "]"
 renderBlockInList other = renderBlock other
@@ -105,9 +105,11 @@ renderCompactInline (CodeInline code) =
     "{\n    \"code\": \"" ++ escapeString code ++ "\"\n}"
 renderCompactInline (Link inlines url) = renderLink inlines url
 renderCompactInline (Image inlines url) = renderImage inlines url
+renderCompactInline (Quote inlines) =
+    "{\n    \"quote\": \"" ++ renderInlines inlines ++ "\"\n}"
 
 renderLink :: [Inline] -> String -> String
-renderLink inlines url = 
+renderLink inlines url =
     "{\n" ++
     indent 4 ("\"link\": {\n" ++
         indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
@@ -116,7 +118,7 @@ renderLink inlines url =
     "}"
 
 renderImage :: [Inline] -> String -> String
-renderImage inlines url = 
+renderImage inlines url =
     "{\n" ++
     indent 4 ("\"image\": {\n" ++
         indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
