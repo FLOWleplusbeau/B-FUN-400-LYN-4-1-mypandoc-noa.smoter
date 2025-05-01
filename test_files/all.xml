@@ -14,7 +14,9 @@
 
             <paragraph>Voici un paragraphe de texte <bold>gras</bold>, <italic>italique</italic>, et même <code>monospace</code>.</paragraph>
             <paragraph>Une citation :</paragraph>
-            
+            <paragraph>
+                <blockquote>Ceci est une citation en bloc.</blockquote>
+            </paragraph>
             <paragraph>Une liste non ordonnée :</paragraph>
             <list>
                 <item>Élément un</item>

@@ -71,3 +71,4 @@ renderInline (Link inlines url) =
     "[" ++ renderInlines inlines ++ "](" ++ url ++ ")"
 renderInline (Image inlines url) = 
     "![" ++ renderInlines inlines ++ "](" ++ url ++ ")"
+renderInline (Quote inlines) = "> " ++ renderInlines inlines
