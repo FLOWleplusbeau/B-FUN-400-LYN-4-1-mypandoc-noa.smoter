@@ -43,6 +43,7 @@ library:
     - Parser.Json
     - Parser.Markdown
     - Parser.XML
+    - Render.Rendering
     - Render.Markdown
     - Render.Json
     - Render.XML
