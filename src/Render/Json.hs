@@ -28,7 +28,7 @@ renderHeader header =
     indent 4 ("\"title\": \"" ++ renderInlines (title header) ++ "\",\n" ++
               renderAuthor (authors header) ++
               renderDate (date header)) ++
-    "\n}"
+    "}"
 
 renderAuthor :: Maybe [Inline] -> String
 renderAuthor Nothing = ""
@@ -55,38 +55,38 @@ renderBlock :: Block -> String
 renderBlock (Para inlines) =
     "[\n" ++
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
-    "\n]"
+    "]"
 
 renderBlock (Section level titleMaybe subBlocks) =
     "{\n" ++
     indent 4 ("\"section\": {\n" ++
               indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
-                        "\"content\": " ++ renderBlocks subBlocks) ++ "\n}") ++
-    "\n}"
+                        "\"content\": " ++ renderBlocks subBlocks) ++ "}") ++
+    "}"
 
 renderBlock (CodeBlock content) =
     "{\n" ++
     indent 4 ("\"codeblock\": [\n" ++
-              indent 4 ("\"" ++ escapeString content ++ "\"") ++ "\n]") ++
-    "\n}"
+              indent 4 ("\"" ++ escapeString content ++ "\"") ++ "]") ++
+    "}"
 
 renderBlock (BulletList items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
               indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
-    "\n}"
+    "}"
 
 renderListItem :: [Block] -> String
 renderListItem blocks =
     "[\n" ++
     indent 4 (intercalateCommas (map renderBlockInList blocks)) ++
-    "\n]"
+    "]"
 
 renderBlockInList :: Block -> String
 renderBlockInList (Para inlines) =
     "[\n" ++ 
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
-    "\n]"
+    "]"
 renderBlockInList other = renderBlock other
 
 renderInlineJsonItem :: Inline -> String
