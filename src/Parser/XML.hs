@@ -131,7 +131,7 @@ extractContent [Para inlines] = inlines
 extractContent _ = [Str "?"]
 
 numberItem :: Int -> [Inline] -> Block
-numberItem n inlines = Para [Str (show n ++ ". "), inlinesToStr inlines]
+numberItem n inlines = Para [Str ((show n ++ ". ") ++ concatMap inlineToString inlines)]
 
 inlinesToStr :: [Inline] -> Inline
 inlinesToStr inlines = Str (concatMap inlineToString inlines)
