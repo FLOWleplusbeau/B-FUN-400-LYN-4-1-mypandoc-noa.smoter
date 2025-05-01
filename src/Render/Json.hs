@@ -60,8 +60,8 @@ renderBlock (Para inlines) =
 renderBlock (Section level titleMaybe subBlocks) =
     "{\n" ++
     indent 4 ("\"section\": {\n" ++
-              indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
-                        "\"content\": " ++ renderBlocks subBlocks) ++ "}") ++
+        indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
+                "\"content\": " ++ renderBlocks subBlocks) ++ "}") ++
     "}"
 
 renderBlock (CodeBlock content) =
@@ -73,7 +73,7 @@ renderBlock (CodeBlock content) =
 renderBlock (BulletList items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
-              indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
+        indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
     "}"
 
 renderListItem :: [Block] -> String
@@ -95,17 +95,34 @@ renderInlineJsonItem inline = renderCompactInline inline
 
 -- Simplified rendering for inline elements to match syntaxe.json format
 renderCompactInline :: Inline -> String
-renderCompactInline (Bold inlines) = "{\n    \"bold\": \"" ++ renderInlines inlines ++ "\"\n}"
-renderCompactInline (Italic inlines) = "{\n    \"italic\": \"" ++ renderInlines inlines ++ "\"\n}"
-renderCompactInline (Underline inlines) = "{\n    \"underline\": \"" ++ renderInlines inlines ++ "\" \n}"
-renderCompactInline (CodeInline code) = "{\n    \"code\": \"" ++ escapeString code ++ "\"\n}"
-renderCompactInline (Link inlines url) = 
-    "{ \"link\": { \"url\": \"" ++ escapeString url ++ "\", \"content\": [\"" ++ 
-    renderInlines inlines ++ "\"] } }"
-renderCompactInline (Image inlines url) = 
-    "{ \"image\": { \"url\": \"" ++ escapeString url ++ "\", \"alt\": [\"" ++ 
-    renderInlines inlines ++ "\"] } }"
-renderCompactInline _ = "\"unknown\""
+renderCompactInline (Bold inlines) =
+    "{\n    \"bold\": \"" ++ renderInlines inlines ++ "\"\n}"
+renderCompactInline (Italic inlines) =
+    "{\n    \"italic\": \"" ++ renderInlines inlines ++ "\"\n}"
+renderCompactInline (Underline inlines) =
+    "{\n    \"underline\": \"" ++ renderInlines inlines ++ "\" \n}"
+renderCompactInline (CodeInline code) =
+    "{\n    \"code\": \"" ++ escapeString code ++ "\"\n}"
+renderCompactInline (Link inlines url) = renderLink inlines url
+renderCompactInline (Image inlines url) = renderImage inlines url
+
+renderLink :: [Inline] -> String -> String
+renderLink inlines url = 
+    "{\n" ++
+    indent 4 ("\"link\": {\n" ++
+              indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
+                      "\"content\": [\"" ++ renderInlines inlines ++ "\"]") ++
+              "}") ++
+    "}"
+
+renderImage :: [Inline] -> String -> String
+renderImage inlines url = 
+    "{\n" ++
+    indent 4 ("\"image\": {\n" ++
+              indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
+                      "\"alt\": [\"" ++ renderInlines inlines ++ "\"]") ++
+              "}") ++
+    "}"
 
 renderInlines :: [Inline] -> String
 renderInlines = concatMap renderInline

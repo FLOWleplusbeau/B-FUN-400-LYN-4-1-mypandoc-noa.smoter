@@ -68,12 +68,22 @@
         },
         [
             "This is a paragraph with a ",
-            { "link": { "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab_channel=RickAstley", "content": ["link"] } },
+            {
+                "link": {
+                    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab_channel=RickAstley",
+                    "content": ["link"]
+                }
+            },
             "."
         ],
         [
             "This is a paragraph with an image ",
-            { "image": { "url": "https://cdn-images-1.medium.com/max/697/1*tsHrUKwQXG1YZX0l957ISw.png", "alt": ["Text to replace image"] } },
+            {
+                "image": {
+                    "url": "https://cdn-images-1.medium.com/max/697/1*tsHrUKwQXG1YZX0l957ISw.png",
+                    "alt": ["Text to replace image"]
+                }
+            },
             "."
         ],
         {
