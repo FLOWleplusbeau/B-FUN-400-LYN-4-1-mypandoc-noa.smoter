@@ -9,6 +9,7 @@ module Main (main) where
 
 import Conf (getOpts, defaultConf, Conf(..))
 import Parser.Parsing(parserDocument)
+import Core.Ast (Document)
 import Render.Rendering(renderDocument)
 import Core.Ast (FileType(..))
 import Core.Library (runParser)
@@ -24,15 +25,31 @@ usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
         \\tofile path to the output file\n\
         \\tiformat input format (xml, json, markdown)"
 
+-- Gère l'erreur d'argument
+handleArgError :: IO a
+handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
+
+-- Affiche le résultat du parsing
+displayResult :: Document -> IO ()
+displayResult doc = putStrLn (renderDocument doc)
+
+-- Gère l'erreur de parsing
+handleParseError :: IO a
+handleParseError = putStrLn "Parse error" >> exitWith (ExitFailure 84)
+
+-- Traite le document en fonction de la configuration
+processDocument :: Conf -> IO ()
+processDocument conf = do
+  txt <- readFile (ifile conf)
+  let parser = parserDocument (iformat conf)
+  case runParser parser txt of
+    Just (doc, _) -> displayResult doc
+    Nothing       -> handleParseError
+
+-- Fonction principale
 main :: IO ()
 main = do
   args <- getArgs
   case getOpts defaultConf args of
-    Nothing   -> putStrLn usage >> exitWith (ExitFailure 84)
-    Just conf -> do
-      txt <- readFile (ifile conf)                -- contenu du fichier
-      let parser = parserDocument (iformat conf)  -- Parser Document
-      case runParser parser txt of                -- >>> Maybe (Document,String)
-        Just (doc, _) -> putStrLn (renderDocument doc (oformat conf) )
-        Nothing       -> putStrLn "Parse error"  -- échec : code 84
-               >> exitWith (ExitFailure 84)
+    Nothing   -> handleArgError
+    Just conf -> processDocument conf

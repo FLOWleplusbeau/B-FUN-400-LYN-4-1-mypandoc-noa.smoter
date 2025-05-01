@@ -6,7 +6,7 @@
 -}
 
 
-module Parser.Markdown 
+module Parser.Markdown
   ( mdHeader
   , mdBlocks
   ) where
@@ -37,10 +37,12 @@ skipEmptyLines :: Parser ()
 skipEmptyLines = () <$ many (skipSpaces1 *> newline)
 
 plainText :: Parser Inline
-plainText = Str <$> some (satisfy (\c -> c /= '*' && c /= '_' && c /= '`' && c /= '[' && c /= '!' && c /= '\n'))
+plainText = Str <$> some (satisfy (\c -> c /= '*'
+  && c /= '_' && c /= '`' && c /= '[' && c /= '!' && c /= '\n'))
 
 plainTextNoDelims :: String -> Parser Inline
-plainTextNoDelims delims = Str <$> some (satisfy (\c -> not (c `elem` (delims ++ "\n[]()!`"))))
+plainTextNoDelims delims = Str
+  <$> some (satisfy (\c -> not (c `elem` (delims ++ "\n[]()!`"))))
 
 ----------------------------------------------------------------
 -- Principal Parser
@@ -112,9 +114,9 @@ mdInline = -- traceP "mdInline" $
 
 mdBold :: Parser Inline
 mdBold = -- traceP "mdBold" $
-  Bold <$> betweenConsume 
-    (stringP "**") 
-    (stringP "**") 
+  Bold <$> betweenConsume
+    (stringP "**")
+    (stringP "**")
     (many mdInline)
 
 mdItalic :: Parser Inline
@@ -126,17 +128,17 @@ mdItalic = Italic <$> do
   pure content
 
 mdUnderline :: Parser Inline
-mdUnderline = Underline <$> between 
-    (stringP "__") 
-    (stringP "__") 
+mdUnderline = Underline <$> between
+    (stringP "__")
+    (stringP "__")
     -- (many (mdItalic <|> mdCodeInline <|> mdLink <|> mdImage <|> plainTextNoDelims "__"))
     (many mdInline)
 
 
 mdCodeInline :: Parser Inline
-mdCodeInline = CodeInline <$> between 
-    (charP '`') 
-    (charP '`') 
+mdCodeInline = CodeInline <$> between
+    (charP '`')
+    (charP '`')
     (many (satisfy (/= '`')))
 
 mdLink :: Parser Inline
