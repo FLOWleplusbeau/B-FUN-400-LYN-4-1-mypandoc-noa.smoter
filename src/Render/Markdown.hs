@@ -11,17 +11,8 @@ module Render.Markdown
 
 import Core.Ast
 import Prelude hiding (concatMap)
+import Render.Utils
 import Data.Maybe (fromMaybe)
-import Prelude hiding (concatMap)
-
-concatMap :: (a -> String) -> [a] -> String
-concatMap f = foldr ((++) . f) ""
-
-indent :: Int -> String -> String
-indent n text = unlines $ map (replicate n ' ' ++) (lines text)
-
-withLineBreaks :: [String] -> String
-withLineBreaks = unlines . map (++ "\n")
 
 renderMarkdown :: Document -> String
 renderMarkdown (Document header blocks) =
@@ -62,7 +53,7 @@ renderListItem blocks = "- " ++ indentRest (renderBlocks blocks)
 indentRest :: String -> String
 indentRest s = case lines s of
     []     -> ""
-    (x:xs) -> x ++ concatMap ("\n  " ++) xs
+    (x:xs) -> x ++ concatMap ("\n" ++) xs
 
 renderInlines :: [Inline] -> String
 renderInlines = concatMap renderInline

@@ -44,6 +44,7 @@ library:
     - Parser.Markdown
     - Parser.XML
     - Render.Rendering
+    - Render.Utils
     - Render.Markdown
     - Render.Json
     - Render.XML
