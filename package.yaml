@@ -58,7 +58,6 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - mypandoc
-    - hspec
 
 tests:
   mypandoc-test:
