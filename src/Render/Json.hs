@@ -110,18 +110,18 @@ renderLink :: [Inline] -> String -> String
 renderLink inlines url = 
     "{\n" ++
     indent 4 ("\"link\": {\n" ++
-              indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
-                      "\"content\": [\"" ++ renderInlines inlines ++ "\"]") ++
-              "}") ++
+        indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
+                "\"content\": [\"" ++ renderInlines inlines ++ "\"]") ++
+        "}") ++
     "}"
 
 renderImage :: [Inline] -> String -> String
 renderImage inlines url = 
     "{\n" ++
     indent 4 ("\"image\": {\n" ++
-              indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
-                      "\"alt\": [\"" ++ renderInlines inlines ++ "\"]") ++
-              "}") ++
+        indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
+                "\"alt\": [\"" ++ renderInlines inlines ++ "\"]") ++
+        "}") ++
     "}"
 
 renderInlines :: [Inline] -> String
