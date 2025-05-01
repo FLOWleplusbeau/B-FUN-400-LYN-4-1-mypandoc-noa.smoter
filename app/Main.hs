@@ -25,21 +25,15 @@ usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
 
 -- Gère l'erreur d'argument
 handleArgError :: IO a
-handleArgError = do
-  putStrLn usage
-  exitWith (ExitFailure 84)
+handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
 
 -- Affiche le résultat du parsing
 displayResult :: Document -> IO ()
-displayResult doc = do
-  putStrLn "\n"
-  putStrLn ("--> FINAL AST : " ++ show doc)
+displayResult doc = putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
 
 -- Gère l'erreur de parsing
 handleParseError :: IO a
-handleParseError = do
-  putStrLn "Parse error"
-  exitWith (ExitFailure 84)
+handleParseError = putStrLn "Parse error" >> exitWith (ExitFailure 84)
 
 -- Traite le document en fonction de la configuration
 processDocument :: Conf -> IO ()

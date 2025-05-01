@@ -37,10 +37,12 @@ skipEmptyLines :: Parser ()
 skipEmptyLines = () <$ many (skipSpaces1 *> newline)
 
 plainText :: Parser Inline
-plainText = Str <$> some (satisfy (\c -> c /= '*' && c /= '_' && c /= '`' && c /= '[' && c /= '!' && c /= '\n'))
+plainText = Str <$> some (satisfy (\c -> c /= '*'
+  && c /= '_' && c /= '`' && c /= '[' && c /= '!' && c /= '\n'))
 
 plainTextNoDelims :: String -> Parser Inline
-plainTextNoDelims delims = Str <$> some (satisfy (\c -> not (c `elem` (delims ++ "\n[]()!`"))))
+plainTextNoDelims delims = Str
+  <$> some (satisfy (\c -> not (c `elem` (delims ++ "\n[]()!`"))))
 
 ----------------------------------------------------------------
 -- Principal Parser
