@@ -10,9 +10,10 @@ module Render.Rendering
 
 import Core.Ast
 import Render.Markdown
+import Render.Json
 
 renderDocument :: Document -> FileType -> String
 renderDocument doc Markdown = renderMarkdown doc
 renderDocument doc XML = "XML rendering not yet implemented"
-renderDocument doc JSON = "JSON rendering not yet implemented"
+renderDocument doc JSON = renderJson doc
 renderDocument doc _ = show doc
