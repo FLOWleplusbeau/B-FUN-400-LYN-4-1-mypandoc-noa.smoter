@@ -6,7 +6,7 @@
 -}
 
 
-module Parser.Markdown 
+module Parser.Markdown
   ( mdHeader
   , mdBlocks
   ) where
@@ -112,9 +112,9 @@ mdInline = -- traceP "mdInline" $
 
 mdBold :: Parser Inline
 mdBold = -- traceP "mdBold" $
-  Bold <$> betweenConsume 
-    (stringP "**") 
-    (stringP "**") 
+  Bold <$> betweenConsume
+    (stringP "**")
+    (stringP "**")
     (many mdInline)
 
 mdItalic :: Parser Inline
@@ -126,17 +126,17 @@ mdItalic = Italic <$> do
   pure content
 
 mdUnderline :: Parser Inline
-mdUnderline = Underline <$> between 
-    (stringP "__") 
-    (stringP "__") 
+mdUnderline = Underline <$> between
+    (stringP "__")
+    (stringP "__")
     -- (many (mdItalic <|> mdCodeInline <|> mdLink <|> mdImage <|> plainTextNoDelims "__"))
     (many mdInline)
 
 
 mdCodeInline :: Parser Inline
-mdCodeInline = CodeInline <$> between 
-    (charP '`') 
-    (charP '`') 
+mdCodeInline = CodeInline <$> between
+    (charP '`')
+    (charP '`')
     (many (satisfy (/= '`')))
 
 mdLink :: Parser Inline

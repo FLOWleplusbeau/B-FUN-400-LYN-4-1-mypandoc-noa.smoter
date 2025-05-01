@@ -42,7 +42,3 @@ data Inline
   | Link  [Inline] String
   | Image [Inline] String
   deriving (Show, Eq)
-
-
-
-    

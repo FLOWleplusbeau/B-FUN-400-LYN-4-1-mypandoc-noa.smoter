@@ -5,36 +5,30 @@
 -- Parsing –  parsing mini-framework of the lib
 -}
 
-module Parser.Parsing 
+module Parser.Parsing
     ( parserDocument
     -- , parserBlocks
     ) where
 
 import Core.Ast
-import Core.Library (traceP ,Parser(..), eof)
+import Core.Library (traceP, Parser(..), eof, openTag, closeTag)
 
-import Parser.Markdown
-import Parser.Json
-import Parser.XML
+import Parser.Markdown (mdHeader, mdBlocks)
+-- import Parser.Json (jsonHeader, jsonBlocks)
+import Parser.XML (xmlDocument, xmlHeader, xmlBlocks)
 
 parserDocument :: FileType -> Parser Document
-parserDocument typeF = Document  <$> parserHeader typeF
+parserDocument XML = xmlDocument <* eof
+parserDocument typeF = Document <$> parserHeader typeF
                                 <*> parserBlocks typeF
                                 <* eof
 
--- parserDocument :: FileType -> Parser Document
--- parserDocument typeF = traceP "Document" $
---     Document  <$> parserHeader typeF
---                                 <*> pure []
---                                 -- <* eof
-
 parserHeader :: FileType -> Parser Header
 parserHeader Markdown = mdHeader
--- parserHeader XML      = xmlHeader
+parserHeader XML      = xmlHeader
 -- parserHeader JSON     = jsonHeader
-
 
 parserBlocks :: FileType -> Parser [Block]
 parserBlocks Markdown = mdBlocks
--- parserBlocks XML      = xmlBlocks
+parserBlocks XML      = xmlBlocks
 -- parserBlocks JSON     = jsonBlocks
