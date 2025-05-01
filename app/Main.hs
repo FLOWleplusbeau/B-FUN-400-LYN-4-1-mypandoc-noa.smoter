@@ -30,8 +30,8 @@ handleArgError :: IO a
 handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
 
 -- Affiche le résultat du parsing
-displayResult :: Document -> IO ()
-displayResult doc = putStrLn (renderDocument doc)
+displayResult :: Document -> Conf -> IO ()
+displayResult doc conf = putStrLn (renderDocument doc (oformat conf))
 
 -- Gère l'erreur de parsing
 handleParseError :: IO a
@@ -43,7 +43,7 @@ processDocument conf = do
   txt <- readFile (ifile conf)
   let parser = parserDocument (iformat conf)
   case runParser parser txt of
-    Just (doc, _) -> displayResult doc
+    Just (doc, _) -> displayResult doc conf
     Nothing       -> handleParseError
 
 -- Fonction principale
