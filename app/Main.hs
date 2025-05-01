@@ -10,6 +10,8 @@ module Main (main) where
 import Conf (getOpts, defaultConf, Conf(..))
 import Parser.Parsing(parserDocument)
 import Core.Ast (Document)
+import Render.Rendering(renderDocument)
+import Core.Ast (FileType(..))
 import Core.Library (runParser)
 
 import System.Environment (getArgs)
@@ -29,7 +31,7 @@ handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
 
 -- Affiche le résultat du parsing
 displayResult :: Document -> IO ()
-displayResult doc = putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
+displayResult doc = putStrLn (renderDocument doc)
 
 -- Gère l'erreur de parsing
 handleParseError :: IO a

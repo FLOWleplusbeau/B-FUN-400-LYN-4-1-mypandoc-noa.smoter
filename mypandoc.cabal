@@ -32,6 +32,8 @@ library
       Parser.Markdown
       Parser.Parsing
       Parser.XML
+      Render.Rendering
+      Render.Utils
       Render.Markdown
       Render.Json
       Render.XML
@@ -74,5 +76,4 @@ test-suite mypandoc-test
   build-depends:
       base >=4.7 && <5
     , mypandoc
-    , hspec
   default-language: Haskell2010
