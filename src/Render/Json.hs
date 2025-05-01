@@ -57,7 +57,7 @@ renderBlock (Para inlines) =
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
     "]"
 
-renderBlock (Section level titleMaybe subBlocks) =
+renderBlock (Section _level titleMaybe subBlocks) =
     "{\n" ++
     indent 4 ("\"section\": {\n" ++
         indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
@@ -107,6 +107,7 @@ renderCompactInline (Link inlines url) = renderLink inlines url
 renderCompactInline (Image inlines url) = renderImage inlines url
 renderCompactInline (Quote inlines) =
     "{\n    \"quote\": \"" ++ renderInlines inlines ++ "\"\n}"
+renderCompactInline (Str s) = "\"" ++ escapeString s ++ "\""
 
 renderLink :: [Inline] -> String -> String
 renderLink inlines url =

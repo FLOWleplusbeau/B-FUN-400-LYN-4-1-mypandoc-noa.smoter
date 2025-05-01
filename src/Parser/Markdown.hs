@@ -15,7 +15,6 @@ import Core.Ast
 import Core.Library
 
 import Control.Applicative    ((<|>), many, some)
-import Data.Char             (isSpace)
 
 
 
@@ -74,9 +73,9 @@ mdSection = do
   hashes <- some (charP '#')
   let level = length hashes
   skipSpaces1
-  title <- manyTill plainText newline
+  headerTitle <- manyTill plainText newline
   blocks <- many mdBlock
-  pure $ Section level (Just title) blocks
+  pure $ Section level (Just headerTitle) blocks
 
 mdCodeBlock :: Parser Block
 mdCodeBlock = CodeBlock <$> between openFence closeFence (takeTill closeFence)

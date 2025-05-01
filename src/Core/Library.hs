@@ -75,7 +75,7 @@ instance Applicative Parser where
 instance Alternative Parser where
   empty = Parser $ const Nothing
   Parser p1 <|> Parser p2 = Parser $ \s ->
-    p1 s <|> p2 s               
+    p1 s <|> p2 s
 
 -- Monad : sequence two dependent parsers
 instance Monad Parser where
@@ -139,7 +139,7 @@ lookAhead :: Parser a -> Parser a
 lookAhead (Parser p) = Parser $ \s ->
   case p s of
     Nothing        -> Nothing
-    Just (x,rest)  -> Just (x, s)
+    Just (x,_)  -> Just (x, s)
 
 -- 2.8 eof : parse the end of a file
 eof :: Parser ()

@@ -39,8 +39,8 @@ renderBlocks = concatMap renderBlock
 
 renderBlock :: Block -> String
 renderBlock (Para inlines)             = renderInlines inlines ++ "\n\n"
-renderBlock (Section level title subs) =
-    replicate level '#' ++ " " ++ renderInlinesOpt title ++
+renderBlock (Section level titleInlines subs) =
+    replicate level '#' ++ " " ++ renderInlinesOpt titleInlines ++
     "\n\n" ++ renderBlocks subs
 renderBlock (CodeBlock content)        =
     "```\n" ++ content ++ "```\n\n"

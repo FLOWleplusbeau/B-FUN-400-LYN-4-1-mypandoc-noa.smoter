@@ -134,9 +134,6 @@ numberItem :: Int -> [Inline] -> Block
 numberItem n inlines = Para [Str ((show n ++ ". ")
   ++ concatMap inlineToString inlines)]
 
-inlinesToStr :: [Inline] -> Inline
-inlinesToStr inlines = Str (concatMap inlineToString inlines)
-
 inlineToString :: Inline -> String
 inlineToString (Str s) = s
 inlineToString (Bold inlines) = concatMap inlineToString inlines
