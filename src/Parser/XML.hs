@@ -63,7 +63,7 @@ xmlBlocks = do
   pure blocks
 
 xmlBlock :: Parser Block
-xmlBlock = 
+xmlBlock =
       xmlSection
   <|> xmlCodeBlock
   <|> xmlBulletList
@@ -104,10 +104,10 @@ xmlBulletList = do
   skipSpaces
   attrs <- openTag "list"
   skipSpaces
-  
+
   -- Parser soit des items normaux, soit des listes imbriquées transformées en items
   contents <- many (skipSpaces *> (xmlListItem <|> nestedListAsItem) <* skipSpaces)
-  
+
   skipSpaces
   _ <- closeTag "list"
   pure $ BulletList contents
