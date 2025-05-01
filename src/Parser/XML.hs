@@ -104,15 +104,53 @@ parseListContents :: Parser [[Block]]
 parseListContents = many (skipSpaces *> (xmlListItem
   <|> nestedListAsItem) <* skipSpaces)
 
+parseOrderedList :: Parser Block
+parseOrderedList = do
+  contents <- parseListContents
+  pure $ orderedListToParagraphs contents
+
+parseUnorderedList :: Parser Block
+parseUnorderedList = do
+  contents <- parseListContents
+  pure $ BulletList contents
+
 xmlBulletList :: Parser Block
 xmlBulletList = do
   skipSpaces
-  _attrs <- openTag "list"
+  attrs <- openTag "list"
+  let isOrdered = maybe False (== "ordered") (lookup "type" attrs)
   skipSpaces
-  contents <- parseListContents
+  result <- if isOrdered then parseOrderedList else parseUnorderedList
   skipSpaces
   _ <- closeTag "list"
-  pure $ BulletList contents
+  pure result
+
+-- Fonctions extraites à placer au niveau principal du module
+extractContent :: [Block] -> [Inline]
+extractContent [Para inlines] = inlines
+extractContent _ = [Str "?"]
+
+numberItem :: Int -> [Inline] -> Block
+numberItem n inlines = Para [Str (show n ++ ". "), inlinesToStr inlines]
+
+inlinesToStr :: [Inline] -> Inline
+inlinesToStr inlines = Str (concatMap inlineToString inlines)
+
+inlineToString :: Inline -> String
+inlineToString (Str s) = s
+inlineToString (Bold inlines) = concatMap inlineToString inlines
+inlineToString (Italic inlines) = concatMap inlineToString inlines
+inlineToString (Underline inlines) = concatMap inlineToString inlines
+inlineToString (CodeInline s) = s
+inlineToString (Link inlines _) = concatMap inlineToString inlines
+inlineToString (Image inlines _) = concatMap inlineToString inlines
+inlineToString (Quote inlines) = concatMap inlineToString inlines
+
+-- La fonction principale simplifiée
+orderedListToParagraphs :: [[Block]] -> Block
+orderedListToParagraphs items =
+  let numberedParas = zipWith numberItem [1..] (map extractContent items)
+  in Section 0 Nothing numberedParas
 
 -- Parser pour les listes imbriquées
 xmlNestedList :: Parser Block
