@@ -3,25 +3,21 @@
     <body>
         <section level="1">
             <title>Titre de niveau 1</title>
-            
+
             <section level="2">
                 <title>Titre de niveau 2</title>
-                
+
                 <section level="3">
                     <title>Titre de niveau 3</title>
                 </section>
             </section>
-            
+
             <paragraph>Voici un paragraphe de texte <bold>gras</bold>, <italic>italique</italic>, et même <code>monospace</code>.</paragraph>
-            
             <paragraph>Une citation :</paragraph>
-            
             <paragraph>
                 <blockquote>Ceci est une citation en bloc.</blockquote>
             </paragraph>
-            
             <paragraph>Une liste non ordonnée :</paragraph>
-            
             <list>
                 <item>Élément un</item>
                 <item>Élément deux</item>
@@ -30,23 +26,16 @@
                     <item>Autre sous-élément</item>
                 </list>
             </list>
-            
             <paragraph>Une liste ordonnée :</paragraph>
-            
             <list type="ordered">
                 <item>Premier</item>
                 <item>Deuxième</item>
                 <item>Troisième</item>
             </list>
-            
             <paragraph>Un lien : <link href="https://www.linkedin.com/in/noa-smoter/">linkedin</link></paragraph>
-            
             <paragraph>Une image :</paragraph>
-            
             <image src="https://via.placeholder.com/150" alt="Texte alternatif"></image>
-            
             <paragraph>Un peu de code :</paragraph>
-            
             <code language="python">def bonjour(nom):
     print(f"Bonjour, {nom} !")</code>
         </section>

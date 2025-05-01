@@ -22,7 +22,7 @@ import Data.Char (isSpace)
 ----------------------------------------------------------------
 
 xmlDocument :: Parser Document
-xmlDocument = traceP "xmlDocument" $ do
+xmlDocument = do
   skipSpaces
   _ <- openTag "document"
   skipSpaces
@@ -34,7 +34,7 @@ xmlDocument = traceP "xmlDocument" $ do
   pure $ Document header blocks
 
 xmlHeader :: Parser Header
-xmlHeader = traceP "xmlHeader" $ do
+xmlHeader = do
   skipSpaces
   attrs <- openTag "header"
   let title = maybe [] strToInline (lookup "title" attrs)
@@ -53,7 +53,7 @@ xmlHeader = traceP "xmlHeader" $ do
 ----------------------------------------------------------------
 
 xmlBlocks :: Parser [Block]
-xmlBlocks = traceP "xmlBlocks" $ do
+xmlBlocks = do
   skipSpaces
   _ <- openTag "body"
   skipSpaces
@@ -63,14 +63,25 @@ xmlBlocks = traceP "xmlBlocks" $ do
   pure blocks
 
 xmlBlock :: Parser Block
-xmlBlock = traceP "xmlBlock" $
+xmlBlock = 
       xmlSection
   <|> xmlCodeBlock
   <|> xmlBulletList
+  <|> xmlImageBlock  -- Nouveau parser pour les images
   <|> xmlPara
 
+-- Nouveau parser pour les images comme blocs
+xmlImageBlock :: Parser Block
+xmlImageBlock = do
+  attrs <- openTag "image"
+  let src = maybe "" id (lookup "src" attrs)
+      alt = maybe [] strToInline (lookup "alt" attrs)
+  _ <- closeTag "image"
+  -- Encapsule l'image dans un Para pour la compatibilité avec l'AST
+  pure $ Para [Image alt src]
+
 xmlSection :: Parser Block
-xmlSection = traceP "xmlSection" $ do
+xmlSection = do
   attrs <- openTag "section"
   skipSpaces
   let level = maybe 1 read (lookup "level" attrs)
@@ -81,7 +92,7 @@ xmlSection = traceP "xmlSection" $ do
   pure $ Section level (Just title) blocks
 
 xmlCodeBlock :: Parser Block
-xmlCodeBlock = traceP "xmlCodeBlock" $ do
+xmlCodeBlock = do
   attrs <- openTag "code"
   let language = maybe "" id (lookup "language" attrs)
   content <- takeTill (lookAhead (closeTag "code"))
@@ -89,24 +100,24 @@ xmlCodeBlock = traceP "xmlCodeBlock" $ do
   pure $ CodeBlock content
 
 xmlBulletList :: Parser Block
-xmlBulletList = traceP "xmlBulletList" $ do
+xmlBulletList = do
   skipSpaces
   attrs <- openTag "list"
   skipSpaces
   
-  -- Parser les items (chaque item peut contenir des blocs imbriqués)
-  items <- many (skipSpaces *> xmlListItem <* skipSpaces)
+  -- Parser soit des items normaux, soit des listes imbriquées transformées en items
+  contents <- many (skipSpaces *> (xmlListItem <|> nestedListAsItem) <* skipSpaces)
   
   skipSpaces
   _ <- closeTag "list"
-  pure $ BulletList items
+  pure $ BulletList contents
 
 -- Nouveau parser pour les listes imbriquées
 xmlNestedList :: Parser Block
 xmlNestedList = xmlBulletList
 
 xmlListItem :: Parser [Block]
-xmlListItem = traceP "xmlListItem" $ do
+xmlListItem = do
   skipSpaces  -- Ajouté pour ignorer les espaces initiaux
   _ <- openTag "item"
   skipSpaces  -- Ajouté pour ignorer les espaces après la balise
@@ -115,8 +126,13 @@ xmlListItem = traceP "xmlListItem" $ do
   _ <- closeTag "item"
   pure [Para content]
 
+nestedListAsItem :: Parser [Block]
+nestedListAsItem = do
+  nested <- xmlNestedList
+  pure [nested]  -- Transforme le Block en [Block] pour compatibilité avec xmlListItem
+
 xmlPara :: Parser Block
-xmlPara = traceP "xmlPara" $ do
+xmlPara = do
   _ <- openTag "paragraph"
   content <- many xmlInline
   _ <- closeTag "paragraph"
@@ -127,7 +143,7 @@ xmlPara = traceP "xmlPara" $ do
 ----------------------------------------------------------------
 
 xmlInline :: Parser Inline
-xmlInline = traceP "xmlInline" $
+xmlInline = 
       xmlBold
   <|> xmlItalic
   <|> xmlUnderline
@@ -138,35 +154,35 @@ xmlInline = traceP "xmlInline" $
   <|> xmlStr
 
 xmlBold :: Parser Inline
-xmlBold = traceP "xmlBold" $ do
+xmlBold = do
   _ <- openTag "bold"
   content <- many xmlInline
   _ <- closeTag "bold"
   pure $ Bold content
 
 xmlItalic :: Parser Inline
-xmlItalic = traceP "xmlItalic" $ do
+xmlItalic = do
   _ <- openTag "italic"
   content <- many xmlInline
   _ <- closeTag "italic"
   pure $ Italic content
 
 xmlUnderline :: Parser Inline
-xmlUnderline = traceP "xmlUnderline" $ do
+xmlUnderline = do
   _ <- openTag "underline"
   content <- many xmlInline
   _ <- closeTag "underline"
   pure $ Underline content
 
 xmlCodeInline :: Parser Inline
-xmlCodeInline = traceP "xmlCodeInline" $ do
+xmlCodeInline = do
   _ <- openTag "code"
   content <- takeTill (lookAhead (closeTag "code"))
   _ <- closeTag "code"
   pure $ CodeInline content
 
 xmlLink :: Parser Inline
-xmlLink = traceP "xmlLink" $ do
+xmlLink = do
   attrs <- openTag "link"
   let url = maybe "" id (lookup "href" attrs)
   text <- many xmlInline
@@ -174,7 +190,7 @@ xmlLink = traceP "xmlLink" $ do
   pure $ Link text url
 
 xmlImage :: Parser Inline
-xmlImage = traceP "xmlImage" $ do
+xmlImage = do
   attrs <- openTag "image"
   let src = maybe "" id (lookup "src" attrs)
       alt = maybe [] strToInline (lookup "alt" attrs)
@@ -182,10 +198,10 @@ xmlImage = traceP "xmlImage" $ do
   pure $ Image alt src
 
 xmlStr :: Parser Inline
-xmlStr = traceP "xmlStr" $ Str <$> some (satisfy (\c -> c /= '<' && c /= '>'))
+xmlStr = Str <$> some (satisfy (\c -> c /= '<' && c /= '>'))
 
 xmlBlockQuote :: Parser Inline
-xmlBlockQuote = traceP "xmlBlockQuote" $ do
+xmlBlockQuote = do
   _ <- openTag "blockquote"
   content <- takeTill (lookAhead (closeTag "blockquote"))
   _ <- closeTag "blockquote"
