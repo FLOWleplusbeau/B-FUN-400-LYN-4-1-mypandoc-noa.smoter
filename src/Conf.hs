@@ -71,8 +71,8 @@ getInputFormat conf i = case miformat conf of
 
 -- Construit la configuration finale à partir des valeurs extraites
 buildConf :: String -> FileType -> Maybe String -> FileType -> Conf
-buildConf i ot ofile it =
-    Conf { ifile = i, oformat = ot, ofile = ofile, iformat = it }
+buildConf i ot outputFile it =
+    Conf { ifile = i, oformat = ot, ofile = outputFile, iformat = it }
 
 -- Valide et construit la configuration
 validate :: MConf -> Maybe Conf

@@ -9,7 +9,7 @@ module Main (main) where
 
 import Conf (getOpts, defaultConf, Conf(..))
 import Parser.Parsing(parserDocument)
-import Core.Ast (FileType(..), Document)
+import Core.Ast (Document)
 import Core.Library (runParser)
 
 import System.Environment (getArgs)

@@ -15,7 +15,6 @@ import Core.Ast
 import Core.Library
 
 import Control.Applicative ((<|>), many, some)
-import Data.Char (isSpace)
 
 ----------------------------------------------------------------
 -- XML Header Parsing
@@ -86,16 +85,16 @@ xmlSection = do
   attrs <- openTag "section"
   skipSpaces
   let level = maybe 1 read (lookup "level" attrs)
-  title <- betweenTags "title" (many xmlInline)
+  sectionTitle <- betweenTags "title" (many xmlInline)
   blocks <- many (skipSpaces *> xmlBlock <* skipSpaces)
   skipSpaces
   _ <- closeTag "section"
-  pure $ Section level (Just title) blocks
+  pure $ Section level (Just sectionTitle) blocks
 
 xmlCodeBlock :: Parser Block
 xmlCodeBlock = do
   attrs <- openTag "code"
-  let language = maybe "" id (lookup "language" attrs)
+  let _language = maybe "" id (lookup "language" attrs)
   content <- takeTill (lookAhead (closeTag "code"))
   _ <- closeTag "code"
   pure $ CodeBlock content
@@ -108,7 +107,7 @@ parseListContents = many (skipSpaces *> (xmlListItem
 xmlBulletList :: Parser Block
 xmlBulletList = do
   skipSpaces
-  attrs <- openTag "list"
+  _attrs <- openTag "list"
   skipSpaces
   contents <- parseListContents
   skipSpaces
