@@ -33,20 +33,21 @@ xmlDocument = do
   _ <- closeTag "document"
   pure $ Document header blocks
 
+-- Fonction auxiliaire pour construire un Header à partir des attributs
+mkHeader :: [(String, String)] -> Header
+mkHeader attrs = Header {
+  title = maybe [] strToInline (lookup "title" attrs),
+  authors = fmap strToInline (lookup "author" attrs),
+  date = lookup "date" attrs
+}
+
 xmlHeader :: Parser Header
 xmlHeader = do
   skipSpaces
   attrs <- openTag "header"
-  let title = maybe [] strToInline (lookup "title" attrs)
-      authors = fmap strToInline (lookup "author" attrs)
-      date = lookup "date" attrs
   skipSpaces
   _ <- closeTag "header"
-  pure Header {
-    title = title,
-    authors = authors,
-    date = date
-  }
+  pure $ mkHeader attrs
 
 ----------------------------------------------------------------
 -- XML Block Parsing
@@ -67,7 +68,7 @@ xmlBlock =
       xmlSection
   <|> xmlCodeBlock
   <|> xmlBulletList
-  <|> xmlImageBlock  -- Nouveau parser pour les images
+  <|> xmlImageBlock
   <|> xmlPara
 
 -- Nouveau parser pour les images comme blocs
@@ -99,15 +100,17 @@ xmlCodeBlock = do
   _ <- closeTag "code"
   pure $ CodeBlock content
 
+-- Fonction auxiliaire pour parser le contenu d'une liste
+parseListContents :: Parser [[Block]]
+parseListContents = many (skipSpaces *> (xmlListItem
+  <|> nestedListAsItem) <* skipSpaces)
+
 xmlBulletList :: Parser Block
 xmlBulletList = do
   skipSpaces
   attrs <- openTag "list"
   skipSpaces
-
-  -- Parser soit des items normaux, soit des listes imbriquées transformées en items
-  contents <- many (skipSpaces *> (xmlListItem <|> nestedListAsItem) <* skipSpaces)
-
+  contents <- parseListContents
   skipSpaces
   _ <- closeTag "list"
   pure $ BulletList contents
@@ -118,11 +121,11 @@ xmlNestedList = xmlBulletList
 
 xmlListItem :: Parser [Block]
 xmlListItem = do
-  skipSpaces  -- Ajouté pour ignorer les espaces initiaux
+  skipSpaces
   _ <- openTag "item"
-  skipSpaces  -- Ajouté pour ignorer les espaces après la balise
+  skipSpaces
   content <- many xmlInline  -- Parser le contenu de l'item
-  skipSpaces  -- Ajouté pour ignorer les espaces avant la balise de fermeture
+  skipSpaces
   _ <- closeTag "item"
   pure [Para content]
 
@@ -143,7 +146,7 @@ xmlPara = do
 ----------------------------------------------------------------
 
 xmlInline :: Parser Inline
-xmlInline = 
+xmlInline =
       xmlBold
   <|> xmlItalic
   <|> xmlUnderline
