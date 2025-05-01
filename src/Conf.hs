@@ -63,18 +63,28 @@ validateOformat (Just string) =
         Nothing -> False
 validateOformat Nothing = False
 
+-- Extrait le format d'entrée à partir de la configuration
+getInputFormat :: MConf -> String -> Maybe String
+getInputFormat conf i = case miformat conf of
+    Just string -> Just string
+    Nothing     -> Just (parseFileType i)
+
+-- Construit la configuration finale à partir des valeurs extraites
+buildConf :: String -> FileType -> Maybe String -> FileType -> Conf
+buildConf i ot ofile it =
+    Conf { ifile = i, oformat = ot, ofile = ofile, iformat = it }
+
+-- Valide et construit la configuration
 validate :: MConf -> Maybe Conf
 validate conf =
     if validateIfile (mifile conf) && validateOformat (moformat conf)
     then do
         i <- mifile conf
         ofo <- moformat conf
-        ifo <- case miformat conf of
-                Just string -> return string
-                Nothing -> return (parseFileType i)
+        ifo <- getInputFormat conf i
         ot <- strToType ofo
         it <- strToType ifo
-        return Conf { ifile = i, oformat = ot, ofile = mofile conf, iformat = it}
+        return $ buildConf i ot (mofile conf) it
     else Nothing
 
 getOpts :: MConf -> [String] -> Maybe Conf
