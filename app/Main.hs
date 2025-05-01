@@ -9,6 +9,7 @@ module Main (main) where
 
 import Conf (getOpts, defaultConf, Conf(..))
 import Parser.Parsing(parserDocument)
+import Render.Rendering(renderDocument)
 import Core.Ast (FileType(..))
 import Core.Library (runParser)
 
@@ -32,6 +33,6 @@ main = do
       txt <- readFile (ifile conf)                -- contenu du fichier
       let parser = parserDocument (iformat conf)  -- Parser Document
       case runParser parser txt of                -- >>> Maybe (Document,String)
-        Just (doc, _) -> putStrLn "\n" >> putStrLn ("--> FINAL AST : " ++ show doc)
+        Just (doc, _) -> putStrLn (renderDocument doc (oformat conf) )
         Nothing       -> putStrLn "Parse error"  -- échec : code 84
                >> exitWith (ExitFailure 84)
