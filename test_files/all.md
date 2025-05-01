@@ -1,7 +1,7 @@
 ---
-title: "Fichier de test Pandoc"
-author: "Nerzouille"
-date: "2025-04-30"
+title: Fichier de test Pandoc
+author: Nerzouille
+date: 2025-04-30
 ---
 
 # Titre de niveau 1

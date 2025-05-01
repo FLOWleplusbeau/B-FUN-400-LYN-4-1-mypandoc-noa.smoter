@@ -71,7 +71,7 @@ xmlBlock =
   <|> xmlImageBlock
   <|> xmlPara
 
--- Nouveau parser pour les images comme blocs
+-- Parser pour les images comme blocs
 xmlImageBlock :: Parser Block
 xmlImageBlock = do
   attrs <- openTag "image"
@@ -115,7 +115,7 @@ xmlBulletList = do
   _ <- closeTag "list"
   pure $ BulletList contents
 
--- Nouveau parser pour les listes imbriquées
+-- Parser pour les listes imbriquées
 xmlNestedList :: Parser Block
 xmlNestedList = xmlBulletList
 
@@ -139,7 +139,20 @@ xmlPara = do
   _ <- openTag "paragraph"
   content <- many xmlInline
   _ <- closeTag "paragraph"
-  pure $ Para content
+  pure $ Para (cleanWhitespaceAroundQuotes content)
+
+-- Fonction auxiliaire pour nettoyer les espaces autour des citations
+cleanWhitespaceAroundQuotes :: [Inline] -> [Inline]
+cleanWhitespaceAroundQuotes [] = []
+cleanWhitespaceAroundQuotes [x] = [x]
+cleanWhitespaceAroundQuotes (Str s1:Quote q:Str s2:rest)
+  | all isWhitespace s1 && all isWhitespace s2 =
+      Quote q : cleanWhitespaceAroundQuotes rest
+cleanWhitespaceAroundQuotes (x:xs) = x : cleanWhitespaceAroundQuotes xs
+
+-- Fonction auxiliaire pour vérifier si une chaîne est composée uniquement d'espaces
+isWhitespace :: Char -> Bool
+isWhitespace c = c == ' ' || c == '\t' || c == '\n' || c == '\r'
 
 ----------------------------------------------------------------
 -- XML Inline Parsing
