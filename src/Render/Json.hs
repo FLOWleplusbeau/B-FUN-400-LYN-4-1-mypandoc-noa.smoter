@@ -42,7 +42,7 @@ renderBlocks :: [Block] -> String
 renderBlocks [] = "[]"
 renderBlocks blocks =
     "[\n" ++
-    indent 4 (intercalateCommas (map renderBlockNoComma blocks)) ++
+    indent 4 (intercalateCommas (map renderBlock blocks)) ++
     "\n]"
 
 -- Helper function to intercalate elements with commas
@@ -51,33 +51,33 @@ intercalateCommas [] = ""
 intercalateCommas [x] = x
 intercalateCommas (x:xs) = x ++ ",\n" ++ intercalateCommas xs
 
-renderBlockNoComma :: Block -> String
-renderBlockNoComma (Para inlines) =
+renderBlock :: Block -> String
+renderBlock (Para inlines) =
     "[\n" ++
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
     "\n]"
 
-renderBlockNoComma (Section level titleMaybe subBlocks) =
+renderBlock (Section level titleMaybe subBlocks) =
     "{\n" ++
     indent 4 ("\"section\": {\n" ++
               indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
-                        "\"content\": " ++ renderBlocks subBlocks)) ++
-    "\n}}"
+                        "\"content\": " ++ renderBlocks subBlocks) ++ "\n}") ++
+    "\n}"
 
-renderBlockNoComma (CodeBlock content) =
+renderBlock (CodeBlock content) =
     "{\n" ++
     indent 4 ("\"codeblock\": [\n" ++
-              indent 4 ("\"" ++ escapeString content ++ "\"")) ++
-    "\n]}"
+              indent 4 ("\"" ++ escapeString content ++ "\"") ++ "\n]") ++
+    "\n}"
 
-renderBlockNoComma (BulletList items) =
+renderBlock (BulletList items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
-              indent 4 (intercalateCommas (map renderListItemNoComma items)) ++
-    "\n]}")
+              indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
+    "\n}"
 
-renderListItemNoComma :: [Block] -> String
-renderListItemNoComma blocks =
+renderListItem :: [Block] -> String
+renderListItem blocks =
     "[\n" ++
     indent 4 (intercalateCommas (map renderBlockInList blocks)) ++
     "\n]"
@@ -87,7 +87,7 @@ renderBlockInList (Para inlines) =
     "[\n" ++ 
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
     "\n]"
-renderBlockInList other = renderBlockNoComma other
+renderBlockInList other = renderBlock other
 
 renderInlineJsonItem :: Inline -> String
 renderInlineJsonItem (Str s) = "\"" ++ escapeString s ++ "\""
@@ -95,10 +95,10 @@ renderInlineJsonItem inline = renderCompactInline inline
 
 -- Simplified rendering for inline elements to match syntaxe.json format
 renderCompactInline :: Inline -> String
-renderCompactInline (Bold inlines) = "{ \"bold\": \"" ++ renderInlines inlines ++ "\" }"
-renderCompactInline (Italic inlines) = "{ \"italic\": \"" ++ renderInlines inlines ++ "\" }"
-renderCompactInline (Underline inlines) = "{ \"underline\": \"" ++ renderInlines inlines ++ "\" }"
-renderCompactInline (CodeInline code) = "{ \"code\": \"" ++ escapeString code ++ "\" }"
+renderCompactInline (Bold inlines) = "{\n    \"bold\": \"" ++ renderInlines inlines ++ "\"\n}"
+renderCompactInline (Italic inlines) = "{\n    \"italic\": \"" ++ renderInlines inlines ++ "\"\n}"
+renderCompactInline (Underline inlines) = "{\n    \"underline\": \"" ++ renderInlines inlines ++ "\" \n}"
+renderCompactInline (CodeInline code) = "{\n    \"code\": \"" ++ escapeString code ++ "\"\n}"
 renderCompactInline (Link inlines url) = 
     "{ \"link\": { \"url\": \"" ++ escapeString url ++ "\", \"content\": [\"" ++ 
     renderInlines inlines ++ "\"] } }"
@@ -115,11 +115,7 @@ renderInlinesOpt = renderInlines . fromMaybe []
 
 renderInline :: Inline -> String
 renderInline (Str s) = escapeString s
-renderInline inline = renderInlineContent inline
-
-renderInlineContent :: Inline -> String
-renderInlineContent (Str s) = escapeString s
-renderInlineContent inline = renderInline inline
+renderInline inline = renderInline inline
 
 -- Escape special characters in strings
 escapeString :: String -> String

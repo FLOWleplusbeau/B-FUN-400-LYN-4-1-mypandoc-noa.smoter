@@ -19,6 +19,7 @@ This is a paragraph with **bold**, *italic* and `code` text.
 ```
 This is a code block.
 ```
+
 - list item 1
 - list item 2
 - list item 3

@@ -18,19 +18,27 @@
             "section": {
                 "title": "header 1",
                 "content": []
+            
+            }
         
-        }},
+        },
         [
             "This is a basic paragraph with text."
         
         ],
         [
             "This is a paragraph with ",
-            { "bold": "bold" },
+            {
+                "bold": "bold"
+            },
             ", ",
-            { "italic": "italic" },
+            {
+                "italic": "italic"
+            },
             " and ",
-            { "code": "code" },
+            {
+                "code": "code"
+            },
             " text."
         
         ],
@@ -38,13 +46,17 @@
             "section": {
                 "title": "header 2",
                 "content": []
+            
+            }
         
-        }},
+        },
         {
             "codeblock": [
                 "This is a code block.\n"
+            
+            ]
         
-        ]},
+        },
         {
             "list": [
                 [
@@ -69,8 +81,9 @@
                 
                 ]
             
-            ]}
-        ,
+            ]
+        
+        },
         [
             "This is a paragraph with a ",
             { "link": { "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab_channel=RickAstley", "content": ["link"] } },
@@ -87,8 +100,10 @@
             "section": {
                 "title": "header 4",
                 "content": []
+            
+            }
         
-        }},
+        },
         [
             "Every syntax element can be use separately or combined."
         
