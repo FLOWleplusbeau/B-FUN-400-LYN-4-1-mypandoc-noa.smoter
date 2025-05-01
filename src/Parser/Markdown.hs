@@ -109,6 +109,7 @@ mdInline = -- traceP "mdInline" $
     <|> mdCodeInline
     <|> mdLink
     <|> mdImage
+    <|> mdQuote
     <|> plainText
 
 
@@ -150,3 +151,9 @@ mdImage :: Parser Inline
 mdImage = Image
     <$> between (stringP "![") (charP ']') (many (plainTextNoDelims "[]"))
     <*> between (charP '(') (charP ')') (takeTill (charP ')'))
+
+mdQuote :: Parser Inline
+mdQuote = do
+  _ <- charP '>' <* optional space1
+  content <- manyTill anyChar (newline <|> lookAhead eof)
+  pure $ Quote [Str content]
