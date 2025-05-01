@@ -72,9 +72,11 @@ xmlBlock = traceP "xmlBlock" $
 xmlSection :: Parser Block
 xmlSection = traceP "xmlSection" $ do
   attrs <- openTag "section"
+  skipSpaces
   let level = maybe 1 read (lookup "level" attrs)
-  title <- between (openTag "title") (closeTag "title") (many xmlInline)
-  blocks <- many xmlBlock
+  title <- betweenTags "title" (many xmlInline)
+  blocks <- many (skipSpaces *> xmlBlock <* skipSpaces)
+  skipSpaces
   _ <- closeTag "section"
   pure $ Section level (Just title) blocks
 
@@ -88,16 +90,28 @@ xmlCodeBlock = traceP "xmlCodeBlock" $ do
 
 xmlBulletList :: Parser Block
 xmlBulletList = traceP "xmlBulletList" $ do
+  skipSpaces
   attrs <- openTag "list"
-  let isOrdered = maybe False (== "ordered") (lookup "type" attrs)
-  items <- many xmlListItem
+  skipSpaces
+  
+  -- Parser les items (chaque item peut contenir des blocs imbriqués)
+  items <- many (skipSpaces *> xmlListItem <* skipSpaces)
+  
+  skipSpaces
   _ <- closeTag "list"
   pure $ BulletList items
 
+-- Nouveau parser pour les listes imbriquées
+xmlNestedList :: Parser Block
+xmlNestedList = xmlBulletList
+
 xmlListItem :: Parser [Block]
 xmlListItem = traceP "xmlListItem" $ do
+  skipSpaces  -- Ajouté pour ignorer les espaces initiaux
   _ <- openTag "item"
-  content <- many xmlInline
+  skipSpaces  -- Ajouté pour ignorer les espaces après la balise
+  content <- many xmlInline  -- Parser le contenu de l'item
+  skipSpaces  -- Ajouté pour ignorer les espaces avant la balise de fermeture
   _ <- closeTag "item"
   pure [Para content]
 
@@ -120,6 +134,7 @@ xmlInline = traceP "xmlInline" $
   <|> xmlCodeInline
   <|> xmlLink
   <|> xmlImage
+  <|> xmlBlockQuote
   <|> xmlStr
 
 xmlBold :: Parser Inline
@@ -168,3 +183,10 @@ xmlImage = traceP "xmlImage" $ do
 
 xmlStr :: Parser Inline
 xmlStr = traceP "xmlStr" $ Str <$> some (satisfy (\c -> c /= '<' && c /= '>'))
+
+xmlBlockQuote :: Parser Inline
+xmlBlockQuote = traceP "xmlBlockQuote" $ do
+  _ <- openTag "blockquote"
+  content <- takeTill (lookAhead (closeTag "blockquote"))
+  _ <- closeTag "blockquote"
+  pure $ Quote [Str content]

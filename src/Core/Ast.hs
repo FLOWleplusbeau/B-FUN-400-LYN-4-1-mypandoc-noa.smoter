@@ -41,4 +41,5 @@ data Inline
   | CodeInline String
   | Link  [Inline] String
   | Image [Inline] String
+  | Quote [Inline]
   deriving (Show, Eq)

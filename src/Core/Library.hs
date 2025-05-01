@@ -18,7 +18,7 @@ module Core.Library
   , trim, extractMeta, strToInline
     ---------------------------  5. specific atoms XML / JSON / Markdown
   , openTag, closeTag
-  , quotedString, jsonKey, newline, skipSpaces
+  , quotedString, jsonKey, newline, skipSpaces, betweenTags
   ) where
 
 import Control.Applicative (Alternative(..), (<|>))
@@ -256,5 +256,15 @@ quotedString = between (charP '"') (charP '"') (many (satisfy (/= '"')))
 jsonKey :: String -> Parser ()
 jsonKey k =
   () <$ stringP ("\"" ++ k ++ "\"") <* skipSpaces <* charP ':' <* skipSpaces
+
+betweenTags :: String -> Parser a -> Parser a
+betweenTags tagName parser = do
+  skipSpaces
+  _ <- openTag tagName
+  skipSpaces
+  result <- parser
+  skipSpaces
+  _ <- closeTag tagName
+  pure result
 
 
