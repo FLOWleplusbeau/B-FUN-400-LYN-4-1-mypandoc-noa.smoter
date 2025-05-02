@@ -7,16 +7,14 @@
 
 
 module Parser.Markdown
-  ( mdHeader
-  , mdBlocks
+  ( mdDocument
   ) where
 
 import Core.Ast
 import Core.Library
 
-import Control.Applicative    ((<|>), many, some)
-
-
+import Control.Applicative    ((<|>), many, some, empty)
+import Control.Monad (guard, void, replicateM)
 
 ----------------------------------------------------------------
 -- Local Helpers
@@ -43,9 +41,26 @@ plainTextNoDelims :: String -> Parser Inline
 plainTextNoDelims delims = Str
   <$> some (satisfy (\c -> not (c `elem` (delims ++ "\n[]()!`"))))
 
+spaceOrTab :: Parser Char
+spaceOrTab = satisfy (\c -> c == ' ' || c == '\t')
+
+
+width :: String -> Int
+width = sum . map (\c -> if c == '\t' then 4 else 1)
+
+-- look indent without consuming
+indentWidth :: Parser Int
+indentWidth = fmap width . lookAhead $ many spaceOrTab
+
+bulletMark :: Parser Char
+bulletMark = satisfy (\c -> c == '-' || c == '*' || c == '+')
+
 ----------------------------------------------------------------
 -- Principal Parser
 ----------------------------------------------------------------
+
+mdDocument :: Parser Document
+mdDocument = Document <$> mdHeader <*> mdBlocks
 
 mdHeader :: Parser Header
 mdHeader = between fence fence $ do
@@ -87,19 +102,61 @@ mdCodeBlock = do
     openFence = stringP "```" *> takeTill newline <* newline
     closeFence = stringP "```" <* (newline <|> lookAhead eof)
 
-mdBulletList :: Parser Block
-mdBulletList = BulletList <$> some listItem
-  where
-    listItem = do
-      _ <- satisfy (\c -> c == '-' || c == '*' || c == '+') <* space1
-      content <- manyTill mdInline newline
-      skipEmptyLines
-      pure [Para content]
-
-
 mdPara :: Parser Block
 mdPara = Para <$> someTill mdInline (newline <|> lookAhead eof)
 
+
+mdBulletList :: Parser Block
+mdBulletList = do
+  skipEmptyLines
+  baseIndent <- indentWidth
+  mbBulletList baseIndent
+
+-- | Parser for bullet lists. It takes the base indentation level and make it recursif
+-----------------------------------------------------------------
+parseInlinesTillNewline :: Parser [Inline]
+parseInlinesTillNewline = manyTill mdInline (lookAhead newline)
+
+
+mbBulletList :: Int -> Parser Block
+mbBulletList base = BulletList base <$> some (listItem base)
+
+
+consumeBulletPrefix :: Int -> Parser ()
+consumeBulletPrefix base = do
+  skipEmptyLines
+  cur <- indentWidth
+  guard (cur == base)
+  _ <- replicateM base spaceOrTab
+  _ <- bulletMark <* space1
+  pure ()
+
+-- Parse the content of a list item
+parseListItemContent :: Parser [Inline]
+parseListItemContent = do
+  inline <- parseInlinesTillNewline
+  newline
+  skipEmptyLines
+  pure inline
+
+
+findSubList :: Int -> Parser (Maybe Block)
+findSubList base = optional $ do
+  nxt <- indentWidth
+  guard (nxt > base)
+  mbBulletList nxt
+
+
+listItem :: Int -> Parser [Block]
+listItem base = do
+  consumeBulletPrefix base
+  inline <- parseListItemContent
+  sub <- findSubList base
+  skipEmptyLines
+  let para = Para inline
+  pure $ case sub of
+    Nothing -> [para]
+    Just bl -> [para, bl]
 
 ------------------------------------------------------------------------
 -- Inline parsers

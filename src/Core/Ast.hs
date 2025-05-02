@@ -29,7 +29,7 @@ data Block
   = Para      [Inline]
   | Section   Int (Maybe [Inline]) [Block]
   | CodeBlock String String
-  | BulletList [[Block]]
+  | BulletList Int [[Block]]
   deriving (Show, Eq)
 
 

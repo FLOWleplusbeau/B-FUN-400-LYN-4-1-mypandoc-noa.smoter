@@ -11,24 +11,15 @@ module Parser.Parsing
     ) where
 
 import Core.Ast
-import Core.Library (Parser(..), eof)
+import Core.Library (traceP, Parser(..), eof)
 
-import Parser.Markdown (mdHeader, mdBlocks)
+import Parser.Markdown (mdDocument)
 -- import Parser.Json (jsonHeader, jsonBlocks)
-import Parser.XML (xmlDocument, xmlHeader, xmlBlocks)
+import Parser.XML (xmlDocument)
 
 parserDocument :: FileType -> Parser Document
+-- parserDocument JSON = jsonDocument <* eof
+parserDocument Markdown = mdDocument <* eof
 parserDocument XML = xmlDocument <* eof
-parserDocument typeF = Document <$> parserHeader typeF
-                                <*> parserBlocks typeF
-                                <* eof
 
-parserHeader :: FileType -> Parser Header
-parserHeader Markdown = mdHeader
-parserHeader XML      = xmlHeader
--- parserHeader JSON     = jsonHeader
 
-parserBlocks :: FileType -> Parser [Block]
-parserBlocks Markdown = mdBlocks
-parserBlocks XML      = xmlBlocks
--- parserBlocks JSON     = jsonBlocks

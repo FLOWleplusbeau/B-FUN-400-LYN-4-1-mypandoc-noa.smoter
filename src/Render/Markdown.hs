@@ -44,11 +44,12 @@ renderBlock (Section level titleInlines subs) =
     "\n\n" ++ renderBlocks subs
 renderBlock (CodeBlock lang content) =
     "```" ++ lang ++ "\n" ++ content ++ "```\n\n"
-renderBlock (BulletList items)         =
-    concatMap renderListItem items ++ "\n"
+renderBlock (BulletList indent items)         =
+    concatMap (renderListItem indent) items ++ "\n"
 
-renderListItem :: [Block] -> String
-renderListItem blocks = "- " ++ indentRest (renderBlocks blocks)
+renderListItem :: Int -> [Block] -> String
+renderListItem indent blocks =
+    replicate indent ' ' ++ "- " ++ indentRest (renderBlocks blocks)
 
 indentRest :: String -> String
 indentRest s = case lines s of

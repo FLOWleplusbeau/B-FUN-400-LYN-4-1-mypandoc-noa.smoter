@@ -11,7 +11,6 @@ import Conf (getOpts, defaultConf, Conf(..))
 import Parser.Parsing(parserDocument)
 import Core.Ast (Document)
 import Render.Rendering(renderDocument)
-import Core.Ast (FileType(..))
 import Core.Library (runParser)
 
 import System.Environment (getArgs)
