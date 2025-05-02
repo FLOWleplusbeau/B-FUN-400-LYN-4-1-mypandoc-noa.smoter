@@ -144,11 +144,17 @@ xmlCodeBlockTag = do
 xmlImageBlock :: Parser Block
 xmlImageBlock = do
   attrs <- openTag "image"
-  let src = maybe "" id (lookup "src" attrs)
-      alt = maybe [] strToInline (lookup "alt" attrs)
+  
+  -- Récupère l'URL depuis l'attribut url
+  let url = maybe "" id (lookup "url" attrs)
+  
+  -- Le texte alternatif est le contenu entre les balises
+  altText <- takeTill (lookAhead (closeTag "image"))
+  let alt = strToInline altText
+  
   _ <- closeTag "image"
   -- Encapsule l'image dans un Para pour la compatibilité avec l'AST
-  pure $ Para [Image alt src]
+  pure $ Para [Image alt url]
 
 xmlSection :: Parser Block
 xmlSection = do
@@ -314,13 +320,20 @@ xmlLink = do
   _ <- closeTag "link"
   pure $ Link text url
 
+-- Pour les images en ligne
 xmlImage :: Parser Inline
 xmlImage = do
   attrs <- openTag "image"
-  let src = maybe "" id (lookup "src" attrs)
-      alt = maybe [] strToInline (lookup "alt" attrs)
+  
+  -- Récupère l'URL depuis l'attribut url
+  let url = maybe "" id (lookup "url" attrs)
+  
+  -- Le texte alternatif est le contenu entre les balises
+  altText <- takeTill (lookAhead (closeTag "image"))
+  let alt = strToInline altText
+  
   _ <- closeTag "image"
-  pure $ Image alt src
+  pure $ Image alt url
 
 xmlStr :: Parser Inline
 xmlStr = Str <$> some (satisfy (\c -> c /= '<' && c /= '>'))

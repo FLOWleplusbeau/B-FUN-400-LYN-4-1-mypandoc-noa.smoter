@@ -36,8 +36,7 @@
                 <item>Troisième</item>
             </list>
             <paragraph>Un lien : <link href="https://www.linkedin.com/in/noa-smoter/">linkedin</link></paragraph>
-            <paragraph>Une image :</paragraph>
-            <image src="https://via.placeholder.com/150" alt="Texte alternatif"></image>
+            <paragraph>This is a paragraph with an image: <image url="https://cdn-images-1.medium.com/max/697/1*tsHrUKwQXG1YZX0l957ISw.png">Text to replace image</image>.</paragraph>
             <paragraph>Un peu de code :</paragraph>
             <codeblock language="python">def bonjour(nom):
     print(f"Bonjour, {nom} !")</codeblock>
