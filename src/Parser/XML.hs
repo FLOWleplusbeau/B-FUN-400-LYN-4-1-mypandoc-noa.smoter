@@ -46,7 +46,7 @@ xmlDocument = do
   skipSpaces
   _ <- closeTag "document"
   -- Ajuste les niveaux des sections basés sur l'imbrication
-  let adjustedBlocks = adjustSectionLevels rawBlocks
+  let adjustedBlocks = adjustSectionLevels(rawBlocks)
   pure $ Document header adjustedBlocks
 
 -- Fonction auxiliaire pour construire un Header à partir des attributs
@@ -123,22 +123,22 @@ xmlCodeBlockTag = do
   attrs <- openTag "codeblock"
   let language = maybe "" id (lookup "language" attrs)
   
-  -- Soit récupérer directement le contenu texte (cas de alled.xml)
-  -- soit traiter les paragraphes imbriqués (cas de syntaxe.xml)
-  content <- (do
-    -- Essaie d'abord de récupérer le texte direct
-    text <- takeTill (lookAhead (closeTag "codeblock"))
-    if null (filter (not . isSpace) text)
-      then do
-        -- Si vide ou seulement des espaces, essaye les paragraphes
-        skipSpaces
-        paragraphs <- many (betweenTags "paragraph" (takeTill (lookAhead (closeTag "paragraph"))))
-        pure (unlines paragraphs)
-      else pure text
-    )
+  -- D'abord essayer de chercher des paragraphes
+  skipSpaces
+  -- Essayez de parser des paragraphes
+  paragraphs <- many (betweenTags "paragraph" (takeTill (lookAhead (closeTag "paragraph"))))
+  skipSpaces
   
+  -- Choisir entre contenu de paragraphe ou texte brut
+  let content = if null paragraphs
+                then do  -- Si pas de paragraphes, prendre le texte brut
+                  rawText <- takeTill (lookAhead (closeTag "codeblock"))
+                  pure rawText
+                else pure (unlines paragraphs)  -- Sinon utiliser les paragraphes
+  
+  contentResult <- content
   _ <- closeTag "codeblock"
-  pure $ CodeBlock language content
+  pure $ CodeBlock language contentResult
 
 -- Parser pour les images comme blocs
 xmlImageBlock :: Parser Block
@@ -183,8 +183,13 @@ xmlSection = do
 
 -- Fonction auxiliaire pour parser le contenu d'une liste
 parseListContents :: Parser [[Block]]
-parseListContents = many (skipSpaces *> (xmlListItem
-  <|> nestedListAsItem) <* skipSpaces)
+parseListContents = many (skipSpaces *> (xmlListItem <|> xmlParaAsListItem <|> nestedListAsItem) <* skipSpaces)
+
+-- Nouvelle fonction pour traiter les paragraphes comme des éléments de liste
+xmlParaAsListItem :: Parser [Block]
+xmlParaAsListItem = do
+  content <- betweenTags "paragraph" (many xmlInline)
+  pure [Para content]
 
 parseOrderedList :: Parser Block
 parseOrderedList = do
@@ -317,7 +322,7 @@ xmlCodeInline = do
 xmlLink :: Parser Inline
 xmlLink = do
   attrs <- openTag "link"
-  let url = maybe "" id (lookup "href" attrs)
+  let url = maybe "" id (lookup "url" attrs)
   text <- many xmlInline
   _ <- closeTag "link"
   pure $ Link text url
