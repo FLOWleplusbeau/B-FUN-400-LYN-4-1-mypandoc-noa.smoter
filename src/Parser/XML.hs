@@ -13,6 +13,7 @@ module Parser.XML
 
 import Core.Ast
 import Core.Library
+import Data.Char (isSpace)
 
 import Control.Applicative ((<|>), many, some)
 
@@ -100,10 +101,44 @@ xmlBlocks = do
 xmlBlock :: Parser Block
 xmlBlock =
       xmlSection
-  <|> xmlCodeBlock
+  <|> xmlCodeBlock      -- Gérer <code> comme bloc
+  <|> xmlCodeBlockTag   -- Nouveau parser pour <codeblock>
   <|> xmlBulletList
   <|> xmlImageBlock
   <|> xmlPara
+
+-- Le parser existant pour <code> comme bloc
+xmlCodeBlock :: Parser Block
+xmlCodeBlock = do
+  attrs <- openTag "code"
+  let language = maybe "" id (lookup "language" attrs)
+  content <- takeTill (lookAhead (closeTag "code"))
+  _ <- closeTag "code"
+  -- Si CodeBlock prend maintenant deux paramètres (langage et contenu)
+  pure $ CodeBlock language content
+
+-- Nouveau parser pour le tag <codeblock> avec support du langage
+xmlCodeBlockTag :: Parser Block
+xmlCodeBlockTag = do
+  attrs <- openTag "codeblock"
+  let language = maybe "" id (lookup "language" attrs)
+  
+  -- Soit récupérer directement le contenu texte (cas de alled.xml)
+  -- soit traiter les paragraphes imbriqués (cas de syntaxe.xml)
+  content <- (do
+    -- Essaie d'abord de récupérer le texte direct
+    text <- takeTill (lookAhead (closeTag "codeblock"))
+    if null (filter (not . isSpace) text)
+      then do
+        -- Si vide ou seulement des espaces, essaye les paragraphes
+        skipSpaces
+        paragraphs <- many (betweenTags "paragraph" (takeTill (lookAhead (closeTag "paragraph"))))
+        pure (unlines paragraphs)
+      else pure text
+    )
+  
+  _ <- closeTag "codeblock"
+  pure $ CodeBlock language content
 
 -- Parser pour les images comme blocs
 xmlImageBlock :: Parser Block
@@ -137,14 +172,6 @@ xmlSection = do
   _ <- closeTag "section"
   
   pure $ Section explicitLevel sectionTitle blocks
-
-xmlCodeBlock :: Parser Block
-xmlCodeBlock = do
-  attrs <- openTag "code"
-  let _language = maybe "" id (lookup "language" attrs)
-  content <- takeTill (lookAhead (closeTag "code"))
-  _ <- closeTag "code"
-  pure $ CodeBlock content
 
 -- Fonction auxiliaire pour parser le contenu d'une liste
 parseListContents :: Parser [[Block]]

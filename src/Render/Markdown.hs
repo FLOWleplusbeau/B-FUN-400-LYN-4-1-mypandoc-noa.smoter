@@ -42,8 +42,8 @@ renderBlock (Para inlines)             = renderInlines inlines ++ "\n\n"
 renderBlock (Section level titleInlines subs) =
     replicate level '#' ++ " " ++ renderInlinesOpt titleInlines ++
     "\n\n" ++ renderBlocks subs
-renderBlock (CodeBlock content)        =
-    "```\n" ++ content ++ "```\n\n"
+renderBlock (CodeBlock lang content) =
+    "```" ++ lang ++ "\n" ++ content ++ "```\n\n"
 renderBlock (BulletList items)         =
     concatMap renderListItem items ++ "\n"
 

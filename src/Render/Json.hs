@@ -64,10 +64,11 @@ renderBlock (Section _level titleMaybe subBlocks) =
                 "\"content\": " ++ renderBlocks subBlocks) ++ "}") ++
     "}"
 
-renderBlock (CodeBlock content) =
+renderBlock (CodeBlock lang content) =
     "{\n" ++
-    indent 4 ("\"codeblock\": [\n" ++
-              indent 4 ("\"" ++ escapeString content ++ "\"") ++ "]") ++
+    indent 4 ("\"codeblock\": {\n" ++
+              indent 4 ("\"language\": \"" ++ escapeString lang ++ "\",\n" ++
+              "\"content\": \"" ++ escapeString content ++ "\"") ++ "\n}") ++
     "}"
 
 renderBlock (BulletList items) =

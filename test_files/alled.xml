@@ -39,8 +39,8 @@
             <paragraph>Une image :</paragraph>
             <image src="https://via.placeholder.com/150" alt="Texte alternatif"></image>
             <paragraph>Un peu de code :</paragraph>
-            <code language="python">def bonjour(nom):
-    print(f"Bonjour, {nom} !")</code>
+            <codeblock language="python">def bonjour(nom):
+    print(f"Bonjour, {nom} !")</codeblock>
         </section>
     </body>
 </document>
