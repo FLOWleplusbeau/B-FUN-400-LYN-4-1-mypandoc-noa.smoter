@@ -28,7 +28,7 @@ data Header   = Header { title :: [Inline]
 data Block
   = Para      [Inline]
   | Section   Int (Maybe [Inline]) [Block]
-  | CodeBlock String
+  | CodeBlock String String
   | BulletList [[Block]]
   deriving (Show, Eq)
 

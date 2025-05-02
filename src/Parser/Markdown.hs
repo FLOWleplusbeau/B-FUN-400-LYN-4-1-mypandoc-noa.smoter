@@ -78,7 +78,11 @@ mdSection = do
   pure $ Section level (Just headerTitle) blocks
 
 mdCodeBlock :: Parser Block
-mdCodeBlock = CodeBlock <$> between openFence closeFence (takeTill closeFence)
+mdCodeBlock = do
+  lang <- openFence
+  content <- takeTill closeFence
+  _ <- closeFence
+  pure $ CodeBlock lang content
   where
     openFence = stringP "```" *> takeTill newline <* newline
     closeFence = stringP "```" <* (newline <|> lookAhead eof)

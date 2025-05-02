@@ -1,0 +1,46 @@
+<document>
+    <header title="Fichier de test Pandoc">
+        <author>Nerzouille</author>
+        <date>2025-04-30</date>
+    </header>
+    <body>
+        <section>
+            <title>Titre de niveau 1</title>
+
+            <section>
+                <title>Titre de niveau 2</title>
+
+                <section>
+                    <title>Titre de niveau 3</title>
+                </section>
+            </section>
+
+            <paragraph>Voici un paragraphe de texte <bold>gras</bold>, <italic>italique</italic>, et même <code>monospace</code>.</paragraph>
+            <paragraph>Une citation :</paragraph>
+            <paragraph>
+                <blockquote>Ceci est une citation en bloc.</blockquote>
+            </paragraph>
+            <paragraph>Une liste non ordonnée :</paragraph>
+            <list>
+                <item>Élément un</item>
+                <item>Élément deux</item>
+                <list>
+                    <item>Sous-élément</item>
+                    <item>Autre sous-élément</item>
+                </list>
+            </list>
+            <paragraph>Une liste ordonnée :</paragraph>
+            <list type="ordered">
+                <item>Premier</item>
+                <item>Deuxième</item>
+                <item>Troisième</item>
+            </list>
+            <paragraph>This is a paragraph with a <link url="https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab_channel=RickAstley">link</link>.</paragraph>
+            <paragraph>Un lien : <link url="https://www.linkedin.com/in/noa-smoter/">linkedin</link></paragraph>
+            <paragraph>This is a paragraph with an image: <image url="https://cdn-images-1.medium.com/max/697/1*tsHrUKwQXG1YZX0l957ISw.png">Text to replace image</image>.</paragraph>
+            <paragraph>Un peu de code :</paragraph>
+            <codeblock language="python">def bonjour(nom):
+    print(f"Bonjour, {nom} !")</codeblock>
+        </section>
+    </body>
+</document>
