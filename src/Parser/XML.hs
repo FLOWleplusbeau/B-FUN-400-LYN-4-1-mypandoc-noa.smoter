@@ -20,6 +20,20 @@ import Control.Applicative ((<|>), many, some)
 -- XML Header Parsing
 ----------------------------------------------------------------
 
+-- Ajout de cette fonction au module
+adjustSectionLevels :: [Block] -> [Block]
+adjustSectionLevels = go 0
+  where
+    go _ [] = []
+    go parentLevel (Section explicitLevel title blocks : rest) =
+      let newLevel = if explicitLevel == 0 
+                    then parentLevel + 1  -- Niveau automatique basé sur l'imbrication
+                    else explicitLevel    -- Niveau explicite fourni par l'attribut
+          adjustedBlocks = go newLevel blocks  -- Ajuste récursivement les enfants
+      in Section newLevel title adjustedBlocks : go parentLevel rest
+    go parentLevel (other : rest) = other : go parentLevel rest
+
+-- Modification de la fonction xmlDocument pour utiliser l'ajustement
 xmlDocument :: Parser Document
 xmlDocument = do
   skipSpaces
@@ -27,10 +41,12 @@ xmlDocument = do
   skipSpaces
   header <- xmlHeader
   skipSpaces
-  blocks <- xmlBlocks
+  rawBlocks <- xmlBlocks
   skipSpaces
   _ <- closeTag "document"
-  pure $ Document header blocks
+  -- Ajuste les niveaux des sections basés sur l'imbrication
+  let adjustedBlocks = adjustSectionLevels rawBlocks
+  pure $ Document header adjustedBlocks
 
 -- Fonction auxiliaire pour construire un Header à partir des attributs
 mkHeader :: [(String, String)] -> Header
@@ -103,12 +119,24 @@ xmlSection :: Parser Block
 xmlSection = do
   attrs <- openTag "section"
   skipSpaces
-  let level = maybe 1 read (lookup "level" attrs)
-  sectionTitle <- betweenTags "title" (many xmlInline)
+  
+  -- Extrait le niveau explicite s'il existe, sinon utilise 0 (valeur spéciale indiquant "niveau automatique")
+  let explicitLevel = maybe 0 read (lookup "level" attrs)
+      titleAttr = lookup "title" attrs
+  
+  -- Parse le titre (soit comme attribut, soit comme tag)
+  titleTag <- optional (betweenTags "title" (many xmlInline))
+  let sectionTitle = case titleTag of
+                      Just titleContent -> Just titleContent
+                      Nothing -> fmap strToInline titleAttr
+  
+  -- Parse le contenu de la section
   blocks <- many (skipSpaces *> xmlBlock <* skipSpaces)
+  
   skipSpaces
   _ <- closeTag "section"
-  pure $ Section level (Just sectionTitle) blocks
+  
+  pure $ Section explicitLevel sectionTitle blocks
 
 xmlCodeBlock :: Parser Block
 xmlCodeBlock = do

@@ -4,13 +4,13 @@
         <date>2025-04-30</date>
     </header>
     <body>
-        <section level="1">
+        <section>
             <title>Titre de niveau 1</title>
 
-            <section level="2">
+            <section>
                 <title>Titre de niveau 2</title>
 
-                <section level="3">
+                <section>
                     <title>Titre de niveau 3</title>
                 </section>
             </section>
