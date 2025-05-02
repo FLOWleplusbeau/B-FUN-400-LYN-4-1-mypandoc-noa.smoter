@@ -145,16 +145,18 @@ xmlImageBlock :: Parser Block
 xmlImageBlock = do
   attrs <- openTag "image"
   
-  -- Récupère l'URL depuis l'attribut url
-  let url = maybe "" id (lookup "url" attrs)
+  -- Récupère l'URL soit de src, soit de url
+  let src = maybe (maybe "" id (lookup "url" attrs)) id (lookup "src" attrs)
   
-  -- Le texte alternatif est le contenu entre les balises
-  altText <- takeTill (lookAhead (closeTag "image"))
-  let alt = strToInline altText
+  -- Soit prendre l'attribut alt, soit parser le contenu entre balises
+  altContent <- optional (takeTill (lookAhead (closeTag "image")))
+  let alt = case (altContent, lookup "alt" attrs) of
+             (Just content, _) | not (all isSpace content) -> strToInline content
+             (_, Just altText) -> strToInline altText
+             _ -> []
   
   _ <- closeTag "image"
-  -- Encapsule l'image dans un Para pour la compatibilité avec l'AST
-  pure $ Para [Image alt url]
+  pure $ Para [Image alt src]
 
 xmlSection :: Parser Block
 xmlSection = do
@@ -325,15 +327,18 @@ xmlImage :: Parser Inline
 xmlImage = do
   attrs <- openTag "image"
   
-  -- Récupère l'URL depuis l'attribut url
-  let url = maybe "" id (lookup "url" attrs)
+  -- Récupère l'URL soit de src, soit de url
+  let src = maybe (maybe "" id (lookup "url" attrs)) id (lookup "src" attrs)
   
-  -- Le texte alternatif est le contenu entre les balises
-  altText <- takeTill (lookAhead (closeTag "image"))
-  let alt = strToInline altText
+  -- Soit prendre l'attribut alt, soit parser le contenu entre balises
+  altContent <- optional (takeTill (lookAhead (closeTag "image")))
+  let alt = case (altContent, lookup "alt" attrs) of
+             (Just content, _) | not (all isSpace content) -> strToInline content
+             (_, Just altText) -> strToInline altText
+             _ -> []
   
   _ <- closeTag "image"
-  pure $ Image alt url
+  pure $ Image alt src
 
 xmlStr :: Parser Inline
 xmlStr = Str <$> some (satisfy (\c -> c /= '<' && c /= '>'))
