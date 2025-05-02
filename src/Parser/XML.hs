@@ -44,9 +44,28 @@ xmlHeader :: Parser Header
 xmlHeader = do
   skipSpaces
   attrs <- openTag "header"
+  let title = maybe [] strToInline (lookup "title" attrs)
+      authorAttr = lookup "author" attrs
+      dateAttr = lookup "date" attrs
+
+  -- Tente de parser les tags <author> et <date> internes
   skipSpaces
+  authorTag <- optional (betweenTags "author" (many xmlInline))
+  skipSpaces
+  dateTag <- optional (betweenTags "date" (takeTill (lookAhead (closeTag "date"))))
+  skipSpaces
+
+  -- Ferme le tag header
   _ <- closeTag "header"
-  pure $ mkHeader attrs
+
+  -- Priorise les tags internes s'ils existent, sinon utilise les attributs
+  let authors = case authorTag of
+                 Just authorContent -> Just authorContent
+                 Nothing -> fmap strToInline authorAttr
+      date = case dateTag of
+              Just dateContent -> Just dateContent
+              Nothing -> dateAttr
+  pure $ Header { title = title, authors = authors, date = date }
 
 ----------------------------------------------------------------
 -- XML Block Parsing
