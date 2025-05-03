@@ -75,24 +75,36 @@ renderInline (Image alt url) = "![" ++ renderInlines alt ++ "](" ++ url ++ ")"
 renderInline (Quote inlines) = "> " ++ renderInlines inlines
 renderInline (Underline inlines) = "__" ++ renderInlines inlines ++ "__"
 
+-- Helper function to get the last character of a rendered inline (simplified)
+inlineLastChar :: Inline -> Maybe Char
+inlineLastChar (Str s) | not (null s) = Just (last s)
+inlineLastChar (Bold is) | not (null is) = inlineLastChar (last is)
+inlineLastChar (Italic is) | not (null is) = inlineLastChar (last is)
+inlineLastChar (Underline is) | not (null is) = inlineLastChar (last is)
+inlineLastChar (CodeInline _) = Just '`' -- Rendered as `...`
+inlineLastChar (Link _ url) | not (null url) = Just ')' -- Rendered as [...] (...)
+inlineLastChar (Image _ url) | not (null url) = Just ')' -- Rendered as ![...] (...)
+inlineLastChar (Quote is) | not (null is) = inlineLastChar (last is)
+inlineLastChar _ = Nothing
+
+-- Helper function to get the first character of a rendered inline (simplified)
+inlineFirstChar :: Inline -> Maybe Char
+inlineFirstChar (Str (c:_)) = Just c
+inlineFirstChar (Bold (i:_)) = inlineFirstChar i
+inlineFirstChar (Italic (i:_)) = inlineFirstChar i
+inlineFirstChar (Underline (i:_)) = inlineFirstChar i
+inlineFirstChar (CodeInline _) = Just '`' -- Rendered as `...`
+inlineFirstChar (Link _ _) = Just '[' -- Rendered as [...] (...)
+inlineFirstChar (Image _ _) = Just '!' -- Rendered as ![...] (...)
+inlineFirstChar (Quote _) = Just '>' -- Rendered as > ...
+inlineFirstChar _ = Nothing
+
 -- Helper function to determine if space is needed between inlines
 needsSpace :: Inline -> Inline -> Bool
-needsSpace (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                               last s1 /= ' ' && 
-                               (case s2 of
-                                 (c:_) -> c /= ' ' && not (c `elem` ".,!?;:")
-                                 [] -> False) &&
-                               not (last s1 `elem` ".,!?;:")
-needsSpace (Str s1) _ = not (null s1) && last s1 /= ' ' &&
-                       not (last s1 `elem` ".,!?;:")
-needsSpace _ (Str s2) = case s2 of
-                         (c:_) -> c /= ' ' && not (c `elem` ".,!?;:")
-                         [] -> False
-needsSpace (Bold _) (Bold _) = False
-needsSpace (Italic _) (Italic _) = False
-needsSpace (CodeInline _) (CodeInline _) = False
-needsSpace (Link _ _) (Link _ _) = False
-needsSpace (Image _ _) (Image _ _) = False
-needsSpace (Quote _) (Quote _) = False
-needsSpace (Underline _) (Underline _) = False
-needsSpace _ _ = True
+needsSpace x y = case (inlineLastChar x, inlineFirstChar y) of
+    (Just lastX, Just firstY) ->
+        lastX /= ' ' &&                 -- Don't add space if first ends with space
+        firstY /= ' ' &&                -- Don't add space if second starts with space
+        not (lastX `elem` "([{\"'`") && -- Don't add space if first ends with opening bracket/quote
+        not (firstY `elem` ")]}\"'`.,!?;:") -- Don't add space if second starts with closing bracket/quote/punctuation
+    _ -> False -- If can't determine chars, default to no space
