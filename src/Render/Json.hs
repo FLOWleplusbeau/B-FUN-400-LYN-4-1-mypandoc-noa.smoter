@@ -63,7 +63,7 @@ renderBlock :: Block -> String
 renderBlock (Para inlines) =
     "[\n" ++
     indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
-    "]"
+    "\n]"
 
 renderBlock (Section _level titleMaybe subBlocks) =
     "{\n" ++
@@ -73,8 +73,8 @@ renderBlock (Section _level titleMaybe subBlocks) =
                 "\",\n" ++
                 "\"content\": " ++
                 renderBlocks subBlocks) ++
-        "}") ++
-    "}"
+        "\n}") ++
+    "\n}"
 
 renderBlock (CodeBlock _ content) =
     "{\n" ++
@@ -83,13 +83,13 @@ renderBlock (CodeBlock _ content) =
               (trimTrailingNewlines content) ++
               "\"]") ++
               "\n]") ++
-    "}"
+    "\n}"
 
 renderBlock (BulletList _ items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
         indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
-    "}"
+    "\n}"
 
 renderListItem :: [Block] -> String
 renderListItem blocks =
@@ -150,28 +150,37 @@ renderImage inlines url =
 renderInlines :: [Inline] -> String
 renderInlines [] = ""
 renderInlines [x] = renderInline x
-renderInlines (x:y:xs) = 
-    renderInline x ++
-    (if needsSpaceInline x y then " " else "") ++
-    renderInlines (y:xs)
+renderInlines (x:y:xs) = renderInline x ++
+    (if needsSpaceInline x y then " " else "") ++ renderInlines (y:xs)
+
+renderInline :: Inline -> String
+renderInline (Str s) = s
+renderInline (Bold inlines) = "{\"bold\": " ++ renderInlines inlines ++ "}"
+renderInline (Italic inlines) = "{\"italic\": " ++ renderInlines inlines ++ "}"
+renderInline (CodeInline s) = "{\"code\": " ++ s ++ "}"
+renderInline (Link text url) = "{\"link\": {\"text\": " ++
+    renderInlines text ++ ", \"url\": " ++ url ++ "}}"
+renderInline (Image alt url) = "{\"image\": {\"alt\": "
+    ++ renderInlines alt ++ ", \"url\": " ++ url ++ "}}"
+renderInline (Quote inlines) = "{\"quote\": " ++ renderInlines inlines ++ "}"
 
 -- Helper function to determine if space is needed between inlines
 needsSpaceInline :: Inline -> Inline -> Bool
 needsSpaceInline (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                              last s1 /= ' ' && head s2 /= ' '
-needsSpaceInline (Str s) _ = not (null s) && last s /= ' '
-needsSpaceInline _ (Str s) = not (null s) && head s /= ' '
+                                    last s1 /= ' ' && head s2 /= ' ' &&
+                                    not (last s1 `elem` ".,!?;:") &&
+                                    not (head s2 `elem` ".,!?;:")
+needsSpaceInline (Str s1) _ = not (null s1) && last s1 /= ' ' &&
+                             not (last s1 `elem` ".,!?;:")
+needsSpaceInline _ (Str s2) = not (null s2) && head s2 /= ' ' &&
+                             not (head s2 `elem` ".,!?;:")
+needsSpaceInline (Bold _) (Bold _) = False
+needsSpaceInline (Italic _) (Italic _) = False
+needsSpaceInline (CodeInline _) (CodeInline _) = False
+needsSpaceInline (Link _ _) (Link _ _) = False
+needsSpaceInline (Image _ _) (Image _ _) = False
+needsSpaceInline (Quote _) (Quote _) = False
 needsSpaceInline _ _ = True
-
-renderInline :: Inline -> String
-renderInline (Str s) = escapeString s
-renderInline (Bold inlines) = renderInlines inlines
-renderInline (Italic inlines) = renderInlines inlines
-renderInline (Underline inlines) = renderInlines inlines
-renderInline (CodeInline code) = escapeString code
-renderInline (Link inlines _) = renderInlines inlines
-renderInline (Image inlines _) = renderInlines inlines
-renderInline (Quote inlines) = renderInlines inlines
 
 -- Escape special characters in strings
 escapeString :: String -> String

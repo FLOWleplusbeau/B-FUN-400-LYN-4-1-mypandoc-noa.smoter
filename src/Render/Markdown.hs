@@ -59,30 +59,35 @@ indentRest s = case lines s of
 renderInlines :: [Inline] -> String
 renderInlines [] = ""
 renderInlines [x] = renderInline x
-renderInlines (x:y:xs) = 
-    renderInline x ++ 
-    (if needsSpace x y then " " else "") ++ 
-    renderInlines (y:xs)
+renderInlines (x:y:xs) = renderInline x ++
+    (if needsSpace x y then " " else "") ++ renderInlines (y:xs)
 
 renderInlinesOpt :: Maybe [Inline] -> String
 renderInlinesOpt = renderInlines . fromMaybe []
 
 renderInline :: Inline -> String
-renderInline (Str t)           = t
-renderInline (Italic xs)    = "*" ++ renderInlines xs ++ "*"
-renderInline (Bold xs)  = "**" ++ renderInlines xs ++ "**"
-renderInline (Underline xs) = "__" ++ renderInlines xs ++ "__"
-renderInline (CodeInline c) = "`" ++ c ++ "`"
-renderInline (Link xs u) =
-    "[" ++ renderInlines xs ++ "](" ++ u ++ ")"
-renderInline (Image xs src) =
-    "![" ++ renderInlines xs ++ "](" ++ src ++ ")"
-renderInline (Quote xs) = "> " ++ renderInlines xs
+renderInline (Str s) = s
+renderInline (Bold inlines) = "**" ++ renderInlines inlines ++ "**"
+renderInline (Italic inlines) = "*" ++ renderInlines inlines ++ "*"
+renderInline (CodeInline s) = "`" ++ s ++ "`"
+renderInline (Link text url) = "[" ++ renderInlines text ++ "](" ++ url ++ ")"
+renderInline (Image alt url) = "![" ++ renderInlines alt ++ "](" ++ url ++ ")"
+renderInline (Quote inlines) = "> " ++ renderInlines inlines
 
 -- Helper function to determine if space is needed between inlines
 needsSpace :: Inline -> Inline -> Bool
 needsSpace (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                              last s1 /= ' ' && head s2 /= ' '
-needsSpace (Str s) _ = not (null s) && last s /= ' '
-needsSpace _ (Str s) = not (null s) && head s /= ' '
+                               last s1 /= ' ' && head s2 /= ' ' &&
+                               not (last s1 `elem` ".,!?;:") &&
+                               not (head s2 `elem` ".,!?;:")
+needsSpace (Str s1) _ = not (null s1) && last s1 /= ' ' &&
+                       not (last s1 `elem` ".,!?;:")
+needsSpace _ (Str s2) = not (null s2) && head s2 /= ' ' &&
+                       not (head s2 `elem` ".,!?;:")
+needsSpace (Bold _) (Bold _) = False
+needsSpace (Italic _) (Italic _) = False
+needsSpace (CodeInline _) (CodeInline _) = False
+needsSpace (Link _ _) (Link _ _) = False
+needsSpace (Image _ _) (Image _ _) = False
+needsSpace (Quote _) (Quote _) = False
 needsSpace _ _ = True
