@@ -103,7 +103,8 @@ mdSection = do
   _      <- newline
   skipEmptyLines
   blocks <- manyMaybe (mdBlockInSection level)
-  pure $ Section level title blocks
+  let adjustedBlocks = adjustSectionHierarchy level blocks -- Adjust hierarchy here
+  pure $ Section level title adjustedBlocks
 
 -- helper for parser section
 -----------------------------------------------------------------
@@ -131,6 +132,33 @@ peekSectionHeader = do
   _      <- space1
   pure (length hashes)
 
+-- Helper function to create intermediate empty sections if level jumps occur
+createIntermediateSections :: Int -> Int -> Block -> Block
+createIntermediateSections currentTargetLevel finalLevel targetBlock =
+  if currentTargetLevel == finalLevel then
+    targetBlock
+  else
+    Section currentTargetLevel Nothing
+      [createIntermediateSections (currentTargetLevel + 1)
+      finalLevel targetBlock]
+
+-- Helper function to adjust a single block's hierarchy
+adjustBlock :: Int -> Block -> Block
+adjustBlock parentLevel block = case block of
+  Section subLevel mTitle subBlocks ->
+    let adjustedSubBlocks = adjustSectionHierarchy subLevel subBlocks
+    in if subLevel > parentLevel + 1 then
+         createIntermediateSections (parentLevel + 1) subLevel
+           (Section subLevel mTitle adjustedSubBlocks)
+       else
+         Section subLevel mTitle adjustedSubBlocks
+  _ -> block
+
+-- Helper function to recursively adjust section hierarchies
+adjustSectionHierarchy :: Int -> [Block] -> [Block]
+adjustSectionHierarchy _ [] = []
+adjustSectionHierarchy parentLevel (b:bs) =
+  adjustBlock parentLevel b : adjustSectionHierarchy parentLevel bs
 
 mdBlockInSection :: Int -> Parser (Maybe Block)
 mdBlockInSection level = do
