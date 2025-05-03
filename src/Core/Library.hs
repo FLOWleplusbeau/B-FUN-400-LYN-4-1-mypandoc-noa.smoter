@@ -2,8 +2,11 @@
 -- EPITECH PROJECT, 2025
 -- B-FUN-400-LYN-4-1-mypandoc-noa.smoter
 -- File description:
--- Library  –  parsing mini-framework of the lib
+-- Library
 -}
+
+{-# LANGUAGE LambdaCase #-}
+
 
 module Core.Library
   ( traceP                    -- debuger
@@ -92,7 +95,7 @@ instance Monad Parser where
 
 -- 2.1 charP : parse a single character
 charP :: Char -> Parser Char
-charP c = Parser $ \s -> case s of 
+charP c = Parser $ \case
   []     -> Nothing
   (x:xs) -> if x == c
               then Just (c, xs)
@@ -104,13 +107,13 @@ stringP = traverse charP
 
 -- 2.3 anyChar : parse any character
 anyChar :: Parser Char
-anyChar = Parser $ \s -> case s of
+anyChar = Parser $ \case
   []     -> Nothing
   (x:xs) -> Just (x, xs)
 
 -- 2.4 satisfy : parse a character that satisfies a predicate
 satisfy :: (Char -> Bool) -> Parser Char
-satisfy p = Parser $ \s -> case s of
+satisfy p = Parser $ \case
   []     -> Nothing
   (x:xs) -> if p x
               then Just (x, xs)
@@ -143,8 +146,7 @@ lookAhead (Parser p) = Parser $ \s ->
 
 -- 2.8 eof : parse the end of a file
 eof :: Parser ()
-eof = Parser $ \s ->
-  case s of
+eof = Parser $ \case
     []          -> Just ((), [])
     ['\n']      -> Just ((), [])
     '\r':'\n':[] -> Just ((), [])
