@@ -30,7 +30,12 @@ handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
 
 -- Affiche le résultat du parsing
 displayResult :: Document -> Conf -> IO ()
-displayResult doc conf = putStrLn (renderDocument doc (oformat conf))
+displayResult doc conf =
+  let renderedOutput = renderDocument doc (oformat conf)
+  in case ofile conf of
+       Just filePath -> writeFile filePath renderedOutput
+       Nothing       -> putStrLn renderedOutput
+
 
 -- Gère l'erreur de parsing
 handleParseError :: IO a

@@ -142,20 +142,24 @@ mdBlockInSection level = do
 
 -- Continue parsing the block
 -------------------------------------------------------------------
+parseOpenFence :: Parser String
+parseOpenFence = do
+  _ <- stringP "```"
+  langId <- takeTill newline
+  _ <- newline
+  pure $ trim langId
+
+-- Helper to parse the closing fence of a code block
+parseCloseFence :: Parser ()
+parseCloseFence = void $ stringP "```" <* (newline <|> lookAhead eof)
+
 
 mdCodeBlock :: Parser Block
 mdCodeBlock = do
-  lang <- openFence
-  content <- takeTill closeFence
-  _ <- closeFence
+  lang <- parseOpenFence
+  content <- takeTill parseCloseFence
+  _ <- parseCloseFence
   pure $ CodeBlock lang content
-  where
-    openFence = do
-      _ <- stringP "```"
-      langId <- takeTill newline
-      _ <- newline
-      pure $ trim langId
-    closeFence = stringP "```" <* (newline <|> lookAhead eof)
 
 mdPara :: Parser Block
 mdPara = Para <$> someTill mdInline (newline <|> lookAhead eof)
