@@ -5,9 +5,6 @@
 -- Library
 -}
 
-{-# LANGUAGE LambdaCase #-}
-
-
 module Core.Library
   ( traceP                    -- debuger
    ---------------------------  type & runner
@@ -96,7 +93,7 @@ instance Monad Parser where
 
 -- 2.1 charP : parse a single character
 charP :: Char -> Parser Char
-charP c = Parser $ \case
+charP c = Parser $ \s -> case s of
   []     -> Nothing
   (x:xs) -> if x == c
               then Just (c, xs)
@@ -108,13 +105,13 @@ stringP = traverse charP
 
 -- 2.3 anyChar : parse any character
 anyChar :: Parser Char
-anyChar = Parser $ \case
+anyChar = Parser $ \s -> case s of
   []     -> Nothing
   (x:xs) -> Just (x, xs)
 
 -- 2.4 satisfy : parse a character that satisfies a predicate
 satisfy :: (Char -> Bool) -> Parser Char
-satisfy p = Parser $ \case
+satisfy p = Parser $ \s -> case s of
   []     -> Nothing
   (x:xs) -> if p x
               then Just (x, xs)
@@ -145,7 +142,7 @@ lookAhead (Parser p) = Parser $ \s ->
 
 -- 2.8 eof : parse the end of a file
 eof :: Parser ()
-eof = Parser $ \case
+eof = Parser $ \s -> case s of
     []          -> Just ((), [])
     ['\n']      -> Just ((), [])
     ['\r', '\n'] -> Just ((), [])

@@ -115,7 +115,7 @@ jsonSection level = lbrace *> do
     rbrace
     let sectionTitle = if null titleStr
         then Nothing else Just (strToInline titleStr)
-    pure $ Section (level + 1) sectionTitle content
+    pure $ Section level sectionTitle content
 
 jsonCodeBlock :: Parser Block
 jsonCodeBlock = do

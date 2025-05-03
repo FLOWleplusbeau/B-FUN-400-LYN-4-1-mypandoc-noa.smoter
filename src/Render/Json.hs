@@ -55,6 +55,10 @@ intercalateCommas [] = ""
 intercalateCommas [x] = x
 intercalateCommas (x:xs) = x ++ ",\n" ++ intercalateCommas xs
 
+-- Helper function to trim trailing newlines
+trimTrailingNewlines :: String -> String
+trimTrailingNewlines = reverse . dropWhile (== '\n') . reverse
+
 renderBlock :: Block -> String
 renderBlock (Para inlines) =
     "[\n" ++
@@ -64,15 +68,21 @@ renderBlock (Para inlines) =
 renderBlock (Section _level titleMaybe subBlocks) =
     "{\n" ++
     indent 4 ("\"section\": {\n" ++
-        indent 4 ("\"title\": \"" ++ renderInlinesOpt titleMaybe ++ "\",\n" ++
-                "\"content\": " ++ renderBlocks subBlocks) ++ "}") ++
+        indent 4 ("\"title\": \"" ++
+                renderInlinesOpt titleMaybe ++ 
+                "\",\n" ++
+                "\"content\": " ++
+                renderBlocks subBlocks) ++
+        "}") ++
     "}"
 
-renderBlock (CodeBlock lang content) =
+renderBlock (CodeBlock _ content) =
     "{\n" ++
-    indent 4 ("\"codeblock\": {\n" ++
-              indent 4 ("\"language\": \"" ++ escapeString lang ++ "\",\n" ++
-              "\"content\": \"" ++ escapeString content ++ "\"") ++ "\n}") ++
+    indent 4 ("\"codeblock\": [\n" ++
+              indent 4 ("[\"" ++ escapeString
+              (trimTrailingNewlines content) ++
+              "\"]") ++
+              "\n]") ++
     "}"
 
 renderBlock (BulletList _ items) =
@@ -97,6 +107,11 @@ renderBlockInList other = renderBlock other
 renderInlineJsonItem :: Inline -> String
 renderInlineJsonItem (Str s) = "\"" ++ escapeString s ++ "\""
 renderInlineJsonItem inline = renderCompactInline inline
+
+-- Helper function to insert space between objects
+needsSpace :: String -> String -> Bool
+needsSpace s1 s2 = not (null s1) && not (null s2) && 
+                   last s1 /= ' ' && last s1 /= '\n' && head s2 /= ' '
 
 -- Simplified rendering for inline elements to match syntaxe.json format
 renderCompactInline :: Inline -> String

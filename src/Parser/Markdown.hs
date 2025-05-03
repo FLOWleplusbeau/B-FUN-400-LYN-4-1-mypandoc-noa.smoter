@@ -143,19 +143,24 @@ mdBlockInSection level = do
 -- Continue parsing the block
 -------------------------------------------------------------------
 
+-- Helper to parse the opening fence of a code block
+parseOpenFence :: Parser String
+parseOpenFence = do
+  _ <- stringP "```"
+  langId <- takeTill newline
+  _ <- newline
+  pure $ trim langId
+
+-- Helper to parse the closing fence of a code block
+parseCloseFence :: Parser ()
+parseCloseFence = void $ stringP "```" <* (newline <|> lookAhead eof)
+
 mdCodeBlock :: Parser Block
 mdCodeBlock = do
-  lang <- openFence
-  content <- takeTill closeFence
-  _ <- closeFence
+  lang <- parseOpenFence
+  content <- takeTill parseCloseFence
+  _ <- parseCloseFence
   pure $ CodeBlock lang content
-  where
-    openFence = do
-      _ <- stringP "```"
-      langId <- takeTill newline
-      _ <- newline
-      pure $ trim langId
-    closeFence = stringP "```" <* (newline <|> lookAhead eof)
 
 mdPara :: Parser Block
 mdPara = Para <$> someTill mdInline (newline <|> lookAhead eof)
@@ -202,16 +207,18 @@ findSubList base = optional $ do
   mbBulletList nxt
 
 
-listItem :: Int -> Parser [Block]
-listItem base = do
-  consumeBulletPrefix base
+-- Parses the content (inline + optional sublist) after the bullet prefix
+parseItemContentAndSublist :: Int -> Parser [Block]
+parseItemContentAndSublist base = do
   inline <- parseListItemContent
   sub <- findSubList base
   skipEmptyLines
-  let para = Para inline
   pure $ case sub of
-    Nothing -> [para]
-    Just bl -> [para, bl]
+    Nothing -> [Para inline]
+    Just bl -> [Para inline, bl]
+
+listItem :: Int -> Parser [Block]
+listItem base = consumeBulletPrefix base >> parseItemContentAndSublist base
 
 ------------------------------------------------------------------------
 -- Inline parsers
