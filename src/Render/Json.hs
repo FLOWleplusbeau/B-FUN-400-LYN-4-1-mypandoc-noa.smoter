@@ -12,7 +12,7 @@ module Render.Json
 
 import Core.Ast
 import Render.Utils (concatMap, indent)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isJust)
 import Prelude hiding (concatMap)
 
 renderJson :: Document -> String
@@ -25,10 +25,14 @@ renderJson (Document header blocks) =
 renderHeader :: Header -> String
 renderHeader header =
     "{\n" ++
-    indent 4 ("\"title\": \"" ++ renderInlines (title header) ++ "\",\n" ++
+    indent 4 ("\"title\": \"" ++ renderInlines (title header) ++ "\"" ++
+              (if hasMoreFields header then ",\n" else "\n") ++
               renderAuthor (authors header) ++
               renderDate (date header)) ++
     "}"
+
+hasMoreFields :: Header -> Bool
+hasMoreFields header = isJust (authors header) || isJust (date header)
 
 renderAuthor :: Maybe [Inline] -> String
 renderAuthor Nothing = ""

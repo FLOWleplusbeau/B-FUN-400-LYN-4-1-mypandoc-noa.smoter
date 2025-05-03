@@ -119,8 +119,19 @@ jsonSection level = lbrace *> do
 
 jsonCodeBlock :: Parser Block
 jsonCodeBlock = do
-    contentLines <- lbrack *> (jsonString `sepBy` comma) <* rbrack
-    pure $ CodeBlock "" (unlines contentLines)
+    -- Expects nested list like [["line1"], ["line2"]] or [["line1", "line2"]]
+    -- For simplicity, we'll assume each inner list represents one line, possibly concatenated.
+    nestedLines <- lbrack *> (jsonNestedStringList `sepBy` comma) <* rbrack
+    let content = unlines $ map concat nestedLines
+    pure $ CodeBlock "" content
+
+-- Helper to parse a list of strings: ["str1", "str2"]
+jsonStringList :: Parser [String]
+jsonStringList = lbrack *> (jsonString `sepBy` comma) <* rbrack
+
+-- Helper to parse the nested list structure: [ ["str1"], ["str2"] ]
+jsonNestedStringList :: Parser [String]
+jsonNestedStringList = jsonStringList
 
 jsonList :: Int -> Parser Block
 jsonList _level = do
