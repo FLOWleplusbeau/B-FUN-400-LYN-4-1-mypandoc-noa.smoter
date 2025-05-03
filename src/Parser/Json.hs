@@ -52,7 +52,7 @@ jsonChar = (charP '\\' *> jsonEscapeSeq)
     <|> satisfy (\c -> c /= '"' && c /= '\\')
 
 jsonString :: Parser String
-jsonString = tok '"' *> many jsonChar <* charP '"' <* ws
+jsonString = charP '"' *> many jsonChar <* charP '"' <* ws
 
 jsonKv :: String -> Parser a -> Parser a
 jsonKv key parser = do
