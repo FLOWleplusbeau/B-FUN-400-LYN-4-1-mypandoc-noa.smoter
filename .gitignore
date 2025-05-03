@@ -2,3 +2,9 @@
 *~
 mypandoc
 tests_files/
+pandoc_mouli/log_tests/
+pandoc_mouli/ref
+pandoc_mouli/basic.md
+pandoc_mouli/commands.log
+pandoc_mouli/convert_markdown.sh
+pandoc_mouli/tests_files.zip
