@@ -15,6 +15,8 @@ import Core.Library (runParser)
 
 import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
+import Control.Exception (catch, IOException)
+import System.IO.Error (isDoesNotExistError)
 
 usage :: String
 usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
@@ -28,12 +30,19 @@ usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\
 handleArgError :: IO a
 handleArgError = putStrLn usage >> exitWith (ExitFailure 84)
 
+-- Gère l'erreur de fichier
+handleFileError :: IOException -> IO ()
+handleFileError e =
+    putStrLn ("Error: " ++ show e) >>
+    exitWith (ExitFailure 84)
+
 -- Affiche le résultat du parsing
 displayResult :: Document -> Conf -> IO ()
 displayResult doc conf =
   let renderedOutput = renderDocument doc (oformat conf)
   in case ofile conf of
-       Just filePath -> writeFile filePath renderedOutput
+       Just filePath -> (writeFile filePath renderedOutput) 
+        `catch` handleFileError
        Nothing       -> putStrLn renderedOutput
 
 
