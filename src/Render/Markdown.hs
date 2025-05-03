@@ -24,7 +24,7 @@ renderHeader header =
     "title: " ++ renderInlines (title header) ++ "\n" ++
     renderAuthor (authors header) ++
     renderDate (date header) ++
-    "---"
+    "---\n"
 
 renderAuthor :: Maybe [Inline] -> String
 renderAuthor Nothing   = ""
