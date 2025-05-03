@@ -27,7 +27,7 @@ tryP p = Parser $ \input ->
     success@(Just _) -> success
 
 fence :: Parser ()
-fence = () <$ stringP "---" <* newline
+fence = () <$ stringP "---" <* (newline <|> lookAhead eof)
 
 space1 :: Parser ()
 space1 = () <$ some (satisfy (\c -> c == ' ' || c == '\t'))
@@ -72,7 +72,7 @@ bulletMark = satisfy (\c -> c == '-' || c == '*' || c == '+')
 ----------------------------------------------------------------
 
 mdDocument :: Parser Document
-mdDocument = Document <$> mdHeader <*> mdBlocks
+mdDocument = Document <$> mdHeader <*> ( mdBlocks <|> pure [] )
 
 mdHeader :: Parser Header
 mdHeader = between fence fence $ do
