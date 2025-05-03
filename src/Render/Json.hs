@@ -92,6 +92,7 @@ renderBlock (BulletList _ items) =
     "\n}"
 
 renderListItem :: [Block] -> String
+renderListItem [Para inlines] = renderBlockInList (Para inlines)
 renderListItem blocks =
     "[\n" ++
     indent 4 (intercalateCommas (map renderBlockInList blocks)) ++
@@ -113,7 +114,6 @@ needsSpace :: String -> String -> Bool
 needsSpace s1 s2 = not (null s1) && not (null s2) && 
                    last s1 /= ' ' && last s1 /= '\n' && head s2 /= ' '
 
--- Simplified rendering for inline elements to match syntaxe.json format
 renderCompactInline :: Inline -> String
 renderCompactInline (Bold inlines) =
     "{\n    \"bold\": \"" ++ renderInlines inlines ++ "\"\n}"

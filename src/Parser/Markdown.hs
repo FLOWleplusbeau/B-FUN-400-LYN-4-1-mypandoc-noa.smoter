@@ -209,7 +209,6 @@ parseInlinesTillNewline = manyTill mdInline (lookAhead newline)
 mbBulletList :: Int -> Parser Block
 mbBulletList base = BulletList base <$> some (listItem base)
 
-
 consumeBulletPrefix :: Int -> Parser ()
 consumeBulletPrefix base = do
   skipEmptyLines
