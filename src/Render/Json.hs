@@ -71,7 +71,7 @@ renderBlock (CodeBlock lang content) =
               "\"content\": \"" ++ escapeString content ++ "\"") ++ "\n}") ++
     "}"
 
-renderBlock (BulletList 0 items) =
+renderBlock (BulletList _ items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
         indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
@@ -136,7 +136,13 @@ renderInlinesOpt = renderInlines . fromMaybe []
 
 renderInline :: Inline -> String
 renderInline (Str s) = escapeString s
-renderInline inline = renderInline inline
+renderInline (Bold inlines) = renderInlines inlines
+renderInline (Italic inlines) = renderInlines inlines
+renderInline (Underline inlines) = renderInlines inlines
+renderInline (CodeInline code) = escapeString code
+renderInline (Link inlines _) = renderInlines inlines
+renderInline (Image inlines _) = renderInlines inlines
+renderInline (Quote inlines) = renderInlines inlines
 
 -- Escape special characters in strings
 escapeString :: String -> String
