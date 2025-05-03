@@ -20,6 +20,12 @@ import Control.Monad (guard, void, replicateM)
 -- Local Helpers
 ----------------------------------------------------------------
 
+tryP :: Parser a -> Parser a
+tryP p = Parser $ \input ->
+  case runParser p input of
+    Nothing          -> Nothing
+    success@(Just _) -> success
+
 fence :: Parser ()
 fence = () <$ stringP "---" <* newline
 
@@ -31,7 +37,13 @@ skipSpaces1 = () <$ many (satisfy (\c -> c == ' ' || c == '\t'))
 
 
 skipEmptyLines :: Parser ()
-skipEmptyLines = () <$ many (skipSpaces1 *> newline)
+skipEmptyLines =
+  () <$ many
+        ( optional (many (satisfy (\c -> c == ' ' || c == '\t')))  -- blancs horizontaux
+       *> (   void (charP '\n')                                    -- LF
+          <|> void (charP '\r' *> optional (charP '\n'))           -- CR ou CRLF
+          )
+        )
 
 plainText :: Parser Inline
 plainText = Str <$> some (satisfy (\c -> c /= '*'
@@ -74,23 +86,62 @@ mdBlocks :: Parser [Block]
 mdBlocks = skipEmptyLines *> many (mdBlock <* skipEmptyLines)
 
 mdBlock :: Parser Block
-mdBlock = -- traceP "mdBlock" $
-      mdSection
-    <|> mdCodeBlock
-    <|> mdBulletList
-    <|> mdPara
+mdBlock =
+      tryP mdSection
+  <|> tryP mdCodeBlock
+  <|> tryP mdBulletList
+  <|> mdPara
 
 -------------------------------------------------------------------
 -- block parsers
 
 mdSection :: Parser Block
 mdSection = do
+  level  <- length <$> some (charP '#')
+  _      <- space1
+  title  <- optional (manyTill mdInline (lookAhead newline))
+  _      <- newline
+  skipEmptyLines
+  blocks <- manyMaybe (mdBlockInSection level)
+  pure $ Section level title blocks
+
+-- helper for parser section
+-----------------------------------------------------------------
+
+-- Helper to repeatedly apply a parser that might return Nothing
+manyMaybe :: Parser (Maybe a) -> Parser [a]
+manyMaybe p = do
+  mx <- p
+  case mx of
+    Nothing -> pure []
+    Just x -> (x:) <$> manyMaybe p
+
+-- 2.  Détection de fin de section
+checkIfSectionEnd :: Int -> Parser Bool
+checkIfSectionEnd level =
+      (eof *> pure True)
+  <|> (lookAhead $ do
+          lvl <- peekSectionHeader
+          pure (lvl <= level))
+  <|> pure False
+
+peekSectionHeader :: Parser Int
+peekSectionHeader = do
   hashes <- some (charP '#')
-  let level = length hashes
-  skipSpaces1
-  headerTitle <- manyTill plainText newline
-  blocks <- many mdBlock
-  pure $ Section level (Just headerTitle) blocks
+  _      <- space1
+  pure (length hashes)
+
+
+mdBlockInSection :: Int -> Parser (Maybe Block)
+mdBlockInSection level = do
+  skipEmptyLines
+  stop <- lookAhead (checkIfSectionEnd level)
+  if stop
+    then pure Nothing
+    else Just <$> mdBlock
+
+-- Continue parsing the block
+-------------------------------------------------------------------
 
 mdCodeBlock :: Parser Block
 mdCodeBlock = do
