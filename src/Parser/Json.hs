@@ -85,10 +85,17 @@ jsonBody :: Parser [Block]
 jsonBody = lbrack *> (jsonBlock 1 `sepBy` comma) <* rbrack
 
 jsonBlock :: Int -> Parser Block
-jsonBlock level = ws *> (jsonPara <|> jsonObjectBlock level) <* ws
+jsonBlock level = ws *> (jsonPara <|> jsonObjectBlock level
+    <|> jsonSimpleInlineBlock) <* ws
 
 jsonPara :: Parser Block
-jsonPara = Para <$> (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
+jsonPara = Para <$> jsonInlineContent
+
+jsonInlineContent :: Parser [Inline]
+jsonInlineContent = lbrack *> (jsonInline `sepBy` comma) <* rbrack
+
+jsonSimpleInlineBlock :: Parser Block
+jsonSimpleInlineBlock = Para . (:[]) <$> jsonObjectInline
 
 jsonObjectBlock :: Int -> Parser Block
 jsonObjectBlock level = lbrace *> jsonObjectBlockContent level <* rbrace
@@ -115,15 +122,20 @@ jsonSection level = lbrace *> do
 
 jsonCodeBlock :: Parser Block
 jsonCodeBlock = do
-    nestedLines <- lbrack *> (jsonNestedStringList `sepBy` comma) <* rbrack
-    let content = unlines $ map concat nestedLines
+    content <- jsonCodeBlockContent
     pure $ CodeBlock "" content
 
-jsonStringList :: Parser [String]
-jsonStringList = lbrack *> (jsonString `sepBy` comma) <* rbrack
+jsonCodeBlockContent :: Parser String
+jsonCodeBlockContent = 
+    (unlines <$> (lbrack *> (jsonString `sepBy` comma) <* rbrack)) <|>
+    (unlines . map concat <$> (lbrack *>
+        (jsonNestedStringList `sepBy` comma) <* rbrack))
 
 jsonNestedStringList :: Parser [String]
 jsonNestedStringList = jsonStringList
+
+jsonStringList :: Parser [String]
+jsonStringList = lbrack *> (jsonString `sepBy` comma) <* rbrack
 
 jsonList :: Int -> Parser Block
 jsonList _level = do
@@ -159,7 +171,12 @@ jsonObjectInlineContent = do
     parseInlineContent key
 
 jsonStringOrInlineList :: Parser [Inline]
-jsonStringOrInlineList = strToInline <$> jsonString
+jsonStringOrInlineList = 
+    (strToInline <$> jsonString) <|> 
+    jsonInlineContent <|>
+    (do
+        nestedInline <- jsonObjectInline
+        pure [nestedInline])
 
 jsonLink :: Parser Inline
 jsonLink = lbrace *> do
