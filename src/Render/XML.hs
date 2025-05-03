@@ -30,8 +30,10 @@ renderXml (Document h b) =
 renderHeader :: Int -> Header -> String
 renderHeader indentLevel (Header t a d) =
     indent indentLevel ("<header title=\"" ++ renderInlines t ++ "\">\n") ++
-    maybe "" (\as -> indent (indentLevel + 1) ("<author>" ++ renderInlines as ++ "</author>\n")) a ++
-    maybe "" (\dateStr -> indent (indentLevel + 1) ("<date>" ++ escapeXml dateStr ++ "</date>\n")) d ++
+    maybe "" (\as -> indent (indentLevel + 1)
+        ("<author>" ++ renderInlines as ++ "</author>\n")) a ++
+    maybe "" (\dateStr -> indent (indentLevel + 1)
+        ("<date>" ++ escapeXml dateStr ++ "</date>\n")) d ++
     indent indentLevel "</header>\n"
 
 
@@ -40,7 +42,8 @@ renderBlock indentLevel (Para xs) =
     indent indentLevel ("<paragraph>" ++ renderInlines xs ++ "</paragraph>\n")
 renderBlock indentLevel (CodeBlock lang content) =
     indent indentLevel ("<codeblock" ++ formatAttr "language" lang ++ ">") ++
-    (unlines $ map (indent $ indentLevel + 1) $ lines $ escapeXml content) ++ "\n" ++
+    (unlines $ map (indent $ indentLevel + 1) $
+        lines $ escapeXml content) ++ "\n" ++
     indent indentLevel "</codeblock>\n"
 renderBlock indentLevel (Section _level sectitle blocks) =
     indent indentLevel ("<section" ++ formatTitle sectitle ++ ">\n") ++
@@ -64,10 +67,13 @@ renderInline :: Inline -> String
 renderInline (Str t) = escapeXml t
 renderInline (Italic xs) = "<italic>" ++ renderInlines xs ++ "</italic>"
 renderInline (Bold xs) = "<bold>" ++ renderInlines xs ++ "</bold>"
-renderInline (Underline xs) = "<underline>" ++ renderInlines xs ++ "</underline>"
+renderInline (Underline xs) = "<underline>"
+    ++ renderInlines xs ++ "</underline>"
 renderInline (CodeInline c) = "<code>" ++ escapeXml c ++ "</code>"
-renderInline (Link xs u) = "<link url=\"" ++ escapeXml u ++ "\">" ++ renderInlines xs ++ "</link>"
-renderInline (Image xs src) = "<image url=\"" ++ escapeXml src ++ "\">" ++ renderInlines xs ++ "</image>"
+renderInline (Link xs u) = "<link url=\""
+    ++ escapeXml u ++ "\">" ++ renderInlines xs ++ "</link>"
+renderInline (Image xs src) = "<image url=\"" ++ escapeXml src
+    ++ "\">" ++ renderInlines xs ++ "</image>"
 renderInline (Quote xs) = "<blockquote>" ++ renderInlines xs ++ "</blockquote>"
 
 
