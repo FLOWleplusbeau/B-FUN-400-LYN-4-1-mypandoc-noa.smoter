@@ -18,9 +18,9 @@ import Control.Monad (unless) -- Import unless
 -- JSON Primitive Parsers
 ----------------------------------------------------------------
 
--- | Skip JSON whitespace (spaces, tabs, newlines, carriage returns).
+-- | Skip JSON whitespace.
 ws :: Parser ()
-ws = skipSpaces -- Core.Library's skipSpaces handles space, tab, \n, \r
+ws = skipSpaces
 
 -- | Parse a specific character followed by whitespace.
 tok :: Char -> Parser Char
@@ -56,26 +56,26 @@ rbrack = tok ']'
 
 -- | Parse a JSON string, handling basic escape sequences.
 jsonString :: Parser String
-jsonString = tok '"' *> many jsonChar <* charP '"' <* ws -- Consume trailing quote before ws
+jsonString = tok '"' *> many jsonChar <* charP '"' <* ws
   where
     jsonChar = (charP '\\' *> escapeSeq) <|> satisfy (\c -> c /= '"' && c /= '\\')
     escapeSeq = ('"' <$ charP '"') <|>
                 ('\\' <$ charP '\\') <|>
                 ('/' <$ charP '/') <|>
-                ('\b' <$ charP 'b') <|> -- Use \b for backspace
-                ('\f' <$ charP 'f') <|> -- Use \f for form feed
+                ('\b' <$ charP 'b') <|>
+                ('\f' <$ charP 'f') <|>
                 ('\n' <$ charP 'n') <|>
                 ('\r' <$ charP 'r') <|>
                 ('\t' <$ charP 't')
-                -- Unicode escapes \uXXXX are not handled
+                -- NOTE: Unicode escapes \uXXXX are not handled
 
 -- | Helper to parse a JSON key-value pair: "key": value
 jsonKv :: String -> Parser a -> Parser a
 jsonKv key parser = do
-    k <- jsonString -- Consumes "key" and trailing whitespace
+    k <- jsonString
     unless (k == key) empty -- Fail if key doesn't match
-    colon -- Consumes : and trailing whitespace
-    res <- parser -- Value parser consumes its own whitespace
+    colon
+    res <- parser
     pure res
 
 ----------------------------------------------------------------
@@ -105,7 +105,7 @@ jsonHeader = lbrace *> do
 
 -- | Parse the JSON body array into a list of Block AST elements.
 jsonBody :: Parser [Block]
-jsonBody = lbrack *> (jsonBlock 1 `sepBy` comma) <* rbrack -- Start top-level sections at level 1
+jsonBody = lbrack *> (jsonBlock 1 `sepBy` comma) <* rbrack -- Top-level sections start at level 1
 
 ----------------------------------------------------------------
 -- JSON Block Parsers (Paragraph, Section, CodeBlock, List)
@@ -115,7 +115,7 @@ jsonBody = lbrack *> (jsonBlock 1 `sepBy` comma) <* rbrack -- Start top-level se
 jsonBlock :: Int -> Parser Block
 jsonBlock level = ws *> (jsonPara <|> jsonObjectBlock level) <* ws
 
--- | Parse a JSON paragraph, represented as an array of Inline elements.
+-- | Parse a JSON paragraph (array of Inline elements).
 jsonPara :: Parser Block
 jsonPara = Para <$> (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
 
@@ -146,13 +146,13 @@ jsonSection level = lbrace *> do
 
 -- | Parse a JSON codeblock object (expects content as an array of strings).
 jsonCodeBlock :: Parser Block
-jsonCodeBlock = do -- Assumes "codeblock": has been consumed
+jsonCodeBlock = do
     contentLines <- lbrack *> (jsonString `sepBy` comma) <* rbrack
-    pure $ CodeBlock "" (unlines contentLines) -- Language attribute not present in example JSON
+    pure $ CodeBlock "" (unlines contentLines) -- Language attribute not specified in JSON format
 
 -- | Parse a JSON list object.
 jsonList :: Int -> Parser Block
-jsonList _level = do -- Level is not used for JSON lists, but kept for consistency
+jsonList _level = do -- Level is ignored for JSON lists, kept for signature consistency
     items <- lbrack *> (jsonListItem `sepBy` comma) <* rbrack
     pure $ BulletList 0 items -- Use fixed level 0 for BulletList AST
 
@@ -181,13 +181,13 @@ jsonObjectInlineContent = do
     res <- case key of
         "bold"      -> Bold <$> jsonStringOrInlineList
         "italic"    -> Italic <$> jsonStringOrInlineList
-        "underline" -> Underline <$> jsonStringOrInlineList -- Assuming format like "underline": "text"
-        "code"      -> CodeInline <$> jsonString -- Code content is just string "code": "text"
-        "link"      -> jsonLink -- Handles nested structure {"link": { ... }}
-        "image"     -> jsonImage -- Handles nested structure {"image": { ... }}
-        "quote"     -> Quote <$> jsonStringOrInlineList -- Assuming format like "quote": "text"
+        "underline" -> Underline <$> jsonStringOrInlineList
+        "code"      -> CodeInline <$> jsonString
+        "link"      -> jsonLink
+        "image"     -> jsonImage
+        "quote"     -> Quote <$> jsonStringOrInlineList
         _           -> empty -- Unknown inline type
-    rbrace -- Consume the closing brace for the inline object e.g., {"bold": ...}
+    rbrace
     pure res
 
 -- | Helper for simple inline elements like bold/italic, parsing "key": "value" into [Str "value"].
@@ -196,18 +196,18 @@ jsonStringOrInlineList = strToInline <$> jsonString
 
 -- | Parse a JSON link object with "url" and "content" fields.
 jsonLink :: Parser Inline
-jsonLink = lbrace *> do -- Consumes inner { of {"url": ..., "content": ...}
+jsonLink = lbrace *> do
     url <- jsonKv "url" jsonString
     comma
     content <- jsonKv "content" (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
-    rbrace -- Consumes inner }
+    rbrace
     pure $ Link content url
 
 -- | Parse a JSON image object with "url" and "alt" fields.
 jsonImage :: Parser Inline
-jsonImage = lbrace *> do -- Consumes inner { of {"url": ..., "alt": ...}
+jsonImage = lbrace *> do
     url <- jsonKv "url" jsonString
     comma
     alt <- jsonKv "alt" (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
-    rbrace -- Consumes inner }
+    rbrace
     pure $ Image alt url
