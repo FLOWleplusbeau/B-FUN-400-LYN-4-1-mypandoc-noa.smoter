@@ -109,10 +109,10 @@ renderInlineJsonItem :: Inline -> String
 renderInlineJsonItem (Str s) = "\"" ++ escapeString s ++ "\""
 renderInlineJsonItem inline = renderCompactInline inline
 
--- Helper function to insert space between objects
-needsSpace :: String -> String -> Bool
-needsSpace s1 s2 = not (null s1) && not (null s2) && 
-                   last s1 /= ' ' && last s1 /= '\n' && head s2 /= ' '
+-- Helper function to safely get head of list
+safeHead :: String -> Maybe Char
+safeHead [] = Nothing
+safeHead (x:_) = Just x
 
 renderCompactInline :: Inline -> String
 renderCompactInline (Bold inlines) =
@@ -157,6 +157,8 @@ renderInline :: Inline -> String
 renderInline (Str s) = s
 renderInline (Bold inlines) = "{\"bold\": " ++ renderInlines inlines ++ "}"
 renderInline (Italic inlines) = "{\"italic\": " ++ renderInlines inlines ++ "}"
+renderInline (Underline inlines) = "{\"underline\": "
+    ++ renderInlines inlines ++ "}"
 renderInline (CodeInline s) = "{\"code\": " ++ s ++ "}"
 renderInline (Link text url) = "{\"link\": {\"text\": " ++
     renderInlines text ++ ", \"url\": " ++ url ++ "}}"
@@ -166,14 +168,23 @@ renderInline (Quote inlines) = "{\"quote\": " ++ renderInlines inlines ++ "}"
 
 -- Helper function to determine if space is needed between inlines
 needsSpaceInline :: Inline -> Inline -> Bool
-needsSpaceInline (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                                    last s1 /= ' ' && head s2 /= ' ' &&
-                                    not (last s1 `elem` ".,!?;:") &&
-                                    not (head s2 `elem` ".,!?;:")
-needsSpaceInline (Str s1) _ = not (null s1) && last s1 /= ' ' &&
-                             not (last s1 `elem` ".,!?;:")
-needsSpaceInline _ (Str s2) = not (null s2) && head s2 /= ' ' &&
-                             not (head s2 `elem` ".,!?;:")
+needsSpaceInline (Str s1) (Str s2) = 
+    case (safeHead s1, safeHead s2) of
+        (Just c1, Just c2) -> not (null s1) && not (null s2) && 
+                             last s1 /= ' ' && c1 /= ' ' &&
+                             not (last s1 `elem` ".,!?;:") &&
+                             not (c2 `elem` ".,!?;:")
+        _ -> False
+needsSpaceInline (Str s1) _ = 
+    case safeHead s1 of
+        Just c -> not (null s1) && c /= ' ' &&
+                 not (c `elem` ".,!?;:")
+        Nothing -> False
+needsSpaceInline _ (Str s2) = 
+    case safeHead s2 of
+        Just c -> not (null s2) && c /= ' ' &&
+                 not (c `elem` ".,!?;:")
+        Nothing -> False
 needsSpaceInline (Bold _) (Bold _) = False
 needsSpaceInline (Italic _) (Italic _) = False
 needsSpaceInline (CodeInline _) (CodeInline _) = False

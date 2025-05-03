@@ -26,12 +26,12 @@ adjustSectionLevels :: [Block] -> [Block]
 adjustSectionLevels = go 0
   where
     go _ [] = []
-    go parentLevel (Section explicitLevel title blocks : rest) =
+    go parentLevel (Section explicitLevel sectionTitle blocks : rest) =
       let newLevel = if explicitLevel == 0
                     then parentLevel + 1
                     else explicitLevel
           adjustedBlocks = go newLevel blocks
-      in Section newLevel title adjustedBlocks : go parentLevel rest
+      in Section newLevel sectionTitle adjustedBlocks : go parentLevel rest
     go parentLevel (other : rest) = other : go parentLevel rest
 
 -- Parse the content of the document
@@ -52,14 +52,6 @@ xmlDocument = do
   _ <- closeTag "document"
   let adjustedBlocks = adjustSectionLevels rawBlocks
   pure $ Document header adjustedBlocks
-
--- Create a header from attributes
-mkHeader :: [(String, String)] -> Header
-mkHeader attrs = Header {
-  title = maybe [] strToInline (lookup "title" attrs),
-  authors = fmap strToInline (lookup "author" attrs),
-  date = lookup "date" attrs
-}
 
 -- Extract attributes from header tag
 extractHeaderAttributes :: [(String, String)] -> (([Inline]), Maybe String, Maybe String)
@@ -82,14 +74,14 @@ parseHeaderInternalTags = do
 
 -- Combine attribute and tag information
 combineHeaderInfo :: ([Inline], Maybe String, Maybe String) -> (Maybe [Inline], Maybe String) -> Header
-combineHeaderInfo (title, authorAttr, dateAttr) (authorTag, dateTag) =
-  let authors = case authorTag of
+combineHeaderInfo (headerTitle, authorAttr, dateAttr) (authorTag, dateTag) =
+  let headerAuthors = case authorTag of
                  Just authorContent -> Just authorContent
                  Nothing -> fmap strToInline authorAttr
-      date = case dateTag of
+      headerDate = case dateTag of
               Just dateContent -> Just dateContent
               Nothing -> dateAttr
-  in Header { title = title, authors = authors, date = date }
+  in Header { title = headerTitle, authors = headerAuthors, date = headerDate }
 
 -- Main header parsing function (significantly shortened)
 xmlHeader :: Parser Header

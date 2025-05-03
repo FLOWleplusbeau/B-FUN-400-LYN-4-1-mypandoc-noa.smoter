@@ -8,22 +8,7 @@
 module Render.XML (renderXml) where
 
 import Core.Ast
-import Data.Maybe (fromMaybe)
 import Prelude hiding (concatMap)
-
--- Helper function to check if two strings need separation when concatenated
-stringNeedsSeparation :: String -> String -> Bool
-stringNeedsSeparation s1 s2 =
-    not (null s1) && not (null s2) &&
-    not (last s1 `elem` " \t\n") &&
-    not (head s2 `elem` " \t\n,.?!:;")
-
--- Check if inline ends with specific punctuation before a Str
-endsWithDot :: Inline -> Bool
-endsWithDot (Italic _) = True
-endsWithDot (Bold _)   = True
-endsWithDot (CodeInline _) = True
-endsWithDot _          = False
 
 indent :: Int -> String -> String
 indent n s = replicate (n * 4) ' ' ++ s
@@ -81,13 +66,17 @@ renderListItem indentLevel blocks =
 -- Helper function to determine if space is needed between inlines
 needsSpace :: Inline -> Inline -> Bool
 needsSpace (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                               last s1 /= ' ' && head s2 /= ' ' &&
-                               not (last s1 `elem` ".,!?;:") &&
-                               not (head s2 `elem` ".,!?;:")
+                               last s1 /= ' ' && 
+                               case s2 of
+                                 (c:_) -> c /= ' ' &&
+                                         not (last s1 `elem` ".,!?;:") &&
+                                         not (c `elem` ".,!?;:")
+                                 [] -> False
 needsSpace (Str s1) _ = not (null s1) && last s1 /= ' ' &&
                        not (last s1 `elem` ".,!?;:")
-needsSpace _ (Str s2) = not (null s2) && head s2 /= ' ' &&
-                       not (head s2 `elem` ".,!?;:")
+needsSpace _ (Str s2) = case s2 of
+                         (c:_) -> c /= ' ' && not (c `elem` ".,!?;:")
+                         [] -> False
 needsSpace (Bold _) (Bold _) = False
 needsSpace (Italic _) (Italic _) = False
 needsSpace (CodeInline _) (CodeInline _) = False
@@ -113,6 +102,8 @@ renderInline (Link text url) = "<link url=\"" ++
 renderInline (Image alt url) = "<image url=\"" ++
     url ++ "\">" ++ renderInlines alt ++ "</image>"
 renderInline (Quote inlines) = "<quote>" ++ renderInlines inlines ++ "</quote>"
+renderInline (Underline inlines) = "<underline>"
+    ++ renderInlines inlines ++ "</underline>"
 
 
 

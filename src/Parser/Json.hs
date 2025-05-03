@@ -10,8 +10,7 @@ module Parser.Json (jsonDocument) where
 import Core.Ast
 import Core.Library hiding (optional)
 import qualified Core.Library as Lib (optional)
-import Control.Applicative ((<|>), many, some, optional, empty, Alternative)
-import Data.Char (isSpace)
+import Control.Applicative ((<|>), many, empty)
 import Control.Monad (unless)
 
 ws :: Parser ()
@@ -19,9 +18,6 @@ ws = skipSpaces
 
 tok :: Char -> Parser Char
 tok c = charP c <* ws
-
-lit :: String -> Parser String
-lit s = stringP s <* ws
 
 comma :: Parser Char
 comma = tok ','
@@ -62,16 +58,16 @@ jsonKv :: String -> Parser a -> Parser a
 jsonKv key parser = do
     k <- jsonString
     unless (k == key) empty
-    colon
+    _ <- colon
     res <- parser
     pure res
 
 jsonDocument :: Parser Document
 jsonDocument = ws *> lbrace *> do
     h <- jsonKv "header" jsonHeader
-    comma
+    _ <- comma
     b <- jsonKv "body" jsonBody
-    rbrace
+    _ <- rbrace
     eof
     pure $ Document h b
 
@@ -80,7 +76,7 @@ jsonHeader = lbrace *> do
     titleStr <- jsonKv "title" jsonString
     authorsStrMb <- Lib.optional (comma *> jsonKv "author" jsonString)
     dateStrMb <- Lib.optional (comma *> jsonKv "date" jsonString)
-    rbrace
+    _ <- rbrace
     pure Header { title = strToInline titleStr,
                   authors = fmap strToInline authorsStrMb,
                   date = dateStrMb }
@@ -109,10 +105,10 @@ jsonObjectBlockContent level = do
 jsonSection :: Int -> Parser Block
 jsonSection level = lbrace *> do
     titleStr <- jsonKv "title" jsonString
-    comma
+    _ <- comma
     content <- jsonKv "content"
         (lbrack *> (jsonBlock (level + 1) `sepBy` comma) <* rbrack)
-    rbrace
+    _ <- rbrace
     let sectionTitle = if null titleStr
         then Nothing else Just (strToInline titleStr)
     pure $ Section level sectionTitle content
@@ -168,16 +164,16 @@ jsonStringOrInlineList = strToInline <$> jsonString
 jsonLink :: Parser Inline
 jsonLink = lbrace *> do
     url <- jsonKv "url" jsonString
-    comma
+    _ <- comma
     content <- jsonKv "content"
         (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
-    rbrace
+    _ <- rbrace
     pure $ Link content url
 
 jsonImage :: Parser Inline
 jsonImage = lbrace *> do
     url <- jsonKv "url" jsonString
-    comma
+    _ <- comma
     alt <- jsonKv "alt" (lbrack *> (jsonInline `sepBy` comma) <* rbrack)
-    rbrace
+    _ <- rbrace
     pure $ Image alt url

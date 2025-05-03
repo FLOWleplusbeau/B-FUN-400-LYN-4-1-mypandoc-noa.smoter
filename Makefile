@@ -6,6 +6,7 @@
 ##
 
 TARGET = mypandoc
+STACK_WORKSPACE = .stack-work
 
 TEST_COVERAGE = test/coverage
 
@@ -17,6 +18,7 @@ clean:
 
 fclean:
 	@rm -rf ${TARGET}
+	@rm -rf ${STACK_WORKSPACE}
 
 tests_run:
 	@stack test

@@ -16,7 +16,6 @@ import Core.Library (runParser)
 import System.Environment (getArgs)
 import System.Exit (exitWith, ExitCode(ExitFailure))
 import Control.Exception (catch, IOException)
-import System.IO.Error (isDoesNotExistError)
 
 usage :: String
 usage = "USAGE: ./mypandoc -i ifile -f oformat [-o ofile] [-e iformat]\n\

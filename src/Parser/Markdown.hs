@@ -13,7 +13,7 @@ module Parser.Markdown
 import Core.Ast
 import Core.Library
 
-import Control.Applicative    ((<|>), many, some, empty)
+import Control.Applicative    ((<|>), many, some)
 import Control.Monad (guard, void, replicateM)
 
 ----------------------------------------------------------------
@@ -31,10 +31,6 @@ fence = () <$ stringP "---" <* (newline <|> lookAhead eof)
 
 space1 :: Parser ()
 space1 = () <$ some (satisfy (\c -> c == ' ' || c == '\t'))
-
-skipSpaces1 :: Parser ()
-skipSpaces1 = () <$ many (satisfy (\c -> c == ' ' || c == '\t'))
-
 
 skipEmptyLines :: Parser ()
 skipEmptyLines =
@@ -99,12 +95,12 @@ mdSection :: Parser Block
 mdSection = do
   level  <- length <$> some (charP '#')
   _      <- space1
-  title  <- optional (manyTill mdInline (lookAhead newline))
+  parsedTitle <- optional (manyTill mdInline (lookAhead newline))
   _      <- newline
   skipEmptyLines
   blocks <- manyMaybe (mdBlockInSection level)
   let adjustedBlocks = adjustSectionHierarchy level blocks -- Adjust hierarchy here
-  pure $ Section level title adjustedBlocks
+  pure $ Section level parsedTitle adjustedBlocks
 
 -- helper for parser section
 -----------------------------------------------------------------
@@ -222,7 +218,7 @@ consumeBulletPrefix base = do
 parseListItemContent :: Parser [Inline]
 parseListItemContent = do
   inline <- parseInlinesTillNewline
-  optional newline
+  _ <- optional newline
   skipEmptyLines
   pure inline
 

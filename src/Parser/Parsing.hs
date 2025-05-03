@@ -11,7 +11,7 @@ module Parser.Parsing
     ) where
 
 import Core.Ast
-import Core.Library (traceP, Parser(..), eof)
+import Core.Library (Parser(..), eof)
 
 import Parser.Markdown (mdDocument)
 import Parser.Json (jsonDocument)
