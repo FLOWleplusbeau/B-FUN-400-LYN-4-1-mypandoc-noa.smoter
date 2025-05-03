@@ -203,7 +203,7 @@ mdBulletList = do
 -- | Parser for bullet lists. It takes the base indentation level and make it recursif
 -----------------------------------------------------------------
 parseInlinesTillNewline :: Parser [Inline]
-parseInlinesTillNewline = manyTill mdInline (lookAhead newline)
+parseInlinesTillNewline = manyTill mdInline (lookAhead (newline <|> eof))
 
 
 mbBulletList :: Int -> Parser Block
@@ -222,7 +222,7 @@ consumeBulletPrefix base = do
 parseListItemContent :: Parser [Inline]
 parseListItemContent = do
   inline <- parseInlinesTillNewline
-  newline
+  optional newline
   skipEmptyLines
   pure inline
 
