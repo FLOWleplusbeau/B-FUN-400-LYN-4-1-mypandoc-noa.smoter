@@ -145,8 +145,10 @@ lookAhead (Parser p) = Parser $ \s ->
 eof :: Parser ()
 eof = Parser $ \s ->
   case s of
-    []     -> Just ((), [])
-    _      -> Nothing
+    []          -> Just ((), [])
+    ['\n']      -> Just ((), [])
+    '\r':'\n':[] -> Just ((), [])
+    _           -> Nothing
 
 
 ----------------------------------------------------------------
