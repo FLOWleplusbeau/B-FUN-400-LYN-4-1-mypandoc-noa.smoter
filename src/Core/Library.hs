@@ -25,8 +25,9 @@ module Core.Library
   ) where
 
 import Control.Applicative (Alternative(..), (<|>))
-import Data.Char            (isSpace, isAlpha, toLower)
-import Data.List           (isPrefixOf)
+import Data.Char            (isSpace, isAlpha, toLower, isDigit)
+import Data.List            (isPrefixOf)
+import Control.Monad        (void)
 
 import Core.Ast (Inline(..))
 
@@ -122,14 +123,12 @@ satisfy p = Parser $ \case
 -- 2.5 digit : parse a digit
 digit :: Parser Char
 digit = satisfy isDigit
-  where
-    isDigit c = c >= '0' && c <= '9'
 
 -- 2.6 hexDigit : parse a hexadecimal digit
 hexDigit :: Parser Char
 hexDigit = satisfy isHexDigit
   where
-    isHexDigit c = (c >= '0' && c <= '9') ||
+    isHexDigit c = isDigit c              ||
                    (c >= 'A' && c <= 'F') ||
                    (c >= 'a' && c <= 'f')
 
@@ -149,7 +148,7 @@ eof :: Parser ()
 eof = Parser $ \case
     []          -> Just ((), [])
     ['\n']      -> Just ((), [])
-    '\r':'\n':[] -> Just ((), [])
+    ['\r', '\n'] -> Just ((), [])
     _           -> Nothing
 
 
@@ -174,7 +173,7 @@ betweenConsume open close p = do
 -- 3.4 manyTill : parse a string until another string
 manyTill :: Parser a -> Parser end -> Parser [a]
 manyTill p end = go
-  where go = (end *> pure []) <|> ((:) <$> p <*> go)
+  where go = (end $> []) <|> ((:) <$> p <*> go)
 
 -- 3.4.1 takeTill : parse a string until another string without consum the last string
 takeTill :: Parser end -> Parser String
@@ -233,11 +232,11 @@ strToInline txt = [Str txt]
 
 -- newline : parse a newline (also windows friendly)
 newline :: Parser ()
-newline = () <$ (stringP "\r\n" <|> stringP "\n")
+newline = void (stringP "\r\n" <|> stringP "\n")
 
 -- skipSpaces : parse spaces
 skipSpaces :: Parser ()
-skipSpaces = () <$ many (satisfy isSpace)
+skipSpaces = void (many (satisfy isSpace))
 
 -- openTag : parse an XML tag
 openTag :: String -> Parser [(String,String)]
@@ -251,7 +250,7 @@ openTag name =
 
 -- closeTag : parse a closing XML tag
 closeTag :: String -> Parser ()
-closeTag name = () <$ stringP ("</" ++ name ++ ">")
+closeTag name = void (stringP ("</" ++ name ++ ">"))
 -- quotedString : parse a string between quotes
 quotedString :: Parser String
 quotedString = between (charP '"') (charP '"') (many (satisfy (/= '"')))
@@ -259,7 +258,7 @@ quotedString = between (charP '"') (charP '"') (many (satisfy (/= '"')))
 -- jsonKey : parse a JSON key
 jsonKey :: String -> Parser ()
 jsonKey k =
-  () <$ stringP ("\"" ++ k ++ "\"") <* skipSpaces <* charP ':' <* skipSpaces
+  void (stringP ("\"" ++ k ++ "\"")) <* skipSpaces <* charP ':' <* skipSpaces
 
 betweenTags :: String -> Parser a -> Parser a
 betweenTags tagName parser = do
