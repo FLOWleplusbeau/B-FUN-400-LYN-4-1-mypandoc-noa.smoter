@@ -148,10 +148,20 @@ renderImage inlines url =
     "}"
 
 renderInlines :: [Inline] -> String
-renderInlines = concatMap renderInline
+renderInlines [] = ""
+renderInlines [x] = renderInline x
+renderInlines (x:y:xs) = 
+    renderInline x ++
+    (if needsSpaceInline x y then " " else "") ++
+    renderInlines (y:xs)
 
-renderInlinesOpt :: Maybe [Inline] -> String
-renderInlinesOpt = renderInlines . fromMaybe []
+-- Helper function to determine if space is needed between inlines
+needsSpaceInline :: Inline -> Inline -> Bool
+needsSpaceInline (Str s1) (Str s2) = not (null s1) && not (null s2) && 
+                              last s1 /= ' ' && head s2 /= ' '
+needsSpaceInline (Str s) _ = not (null s) && last s /= ' '
+needsSpaceInline _ (Str s) = not (null s) && head s /= ' '
+needsSpaceInline _ _ = True
 
 renderInline :: Inline -> String
 renderInline (Str s) = escapeString s
@@ -173,3 +183,6 @@ escapeString = concatMap escapeChar
     escapeChar '\r' = "\\r"
     escapeChar '\t' = "\\t"
     escapeChar c = [c]
+
+renderInlinesOpt :: Maybe [Inline] -> String
+renderInlinesOpt = renderInlines . fromMaybe []

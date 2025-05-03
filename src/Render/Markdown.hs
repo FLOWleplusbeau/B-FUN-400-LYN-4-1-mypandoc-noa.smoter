@@ -57,19 +57,32 @@ indentRest s = case lines s of
     (x:xs) -> x ++ concatMap ("\n" ++) xs
 
 renderInlines :: [Inline] -> String
-renderInlines = concatMap renderInline
+renderInlines [] = ""
+renderInlines [x] = renderInline x
+renderInlines (x:y:xs) = 
+    renderInline x ++ 
+    (if needsSpace x y then " " else "") ++ 
+    renderInlines (y:xs)
 
 renderInlinesOpt :: Maybe [Inline] -> String
 renderInlinesOpt = renderInlines . fromMaybe []
 
 renderInline :: Inline -> String
-renderInline (Str s)           = s
-renderInline (Italic inlines)    = "*" ++ renderInlines inlines ++ "*"
-renderInline (Bold inlines)  = "**" ++ renderInlines inlines ++ "**"
-renderInline (Underline inlines) = "__" ++ renderInlines inlines ++ "__"
-renderInline (CodeInline code) = "`" ++ code ++ "`"
-renderInline (Link inlines url) =
-    "[" ++ renderInlines inlines ++ "](" ++ url ++ ")"
-renderInline (Image inlines url) =
-    "![" ++ renderInlines inlines ++ "](" ++ url ++ ")"
-renderInline (Quote inlines) = "> " ++ renderInlines inlines
+renderInline (Str t)           = t
+renderInline (Italic xs)    = "*" ++ renderInlines xs ++ "*"
+renderInline (Bold xs)  = "**" ++ renderInlines xs ++ "**"
+renderInline (Underline xs) = "__" ++ renderInlines xs ++ "__"
+renderInline (CodeInline c) = "`" ++ c ++ "`"
+renderInline (Link xs u) =
+    "[" ++ renderInlines xs ++ "](" ++ u ++ ")"
+renderInline (Image xs src) =
+    "![" ++ renderInlines xs ++ "](" ++ src ++ ")"
+renderInline (Quote xs) = "> " ++ renderInlines xs
+
+-- Helper function to determine if space is needed between inlines
+needsSpace :: Inline -> Inline -> Bool
+needsSpace (Str s1) (Str s2) = not (null s1) && not (null s2) && 
+                              last s1 /= ' ' && head s2 /= ' '
+needsSpace (Str s) _ = not (null s) && last s /= ' '
+needsSpace _ (Str s) = not (null s) && head s /= ' '
+needsSpace _ _ = True
