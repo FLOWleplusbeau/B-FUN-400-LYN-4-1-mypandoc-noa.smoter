@@ -8,8 +8,8 @@
 module Parser.Json (jsonDocument) where
 
 import Core.Ast
-import Core.Library hiding (optional) -- Hide Core.Library.optional to avoid ambiguity
-import qualified Core.Library as Lib (optional) -- Import it qualified
+import Core.Library hiding (optional)
+import qualified Core.Library as Lib (optional)
 import Control.Applicative ((<|>), many, some, optional, empty, Alternative)
 import Data.Char (isSpace)
 import Control.Monad (unless)
@@ -41,12 +41,8 @@ lbrack = tok '['
 rbrack :: Parser Char
 rbrack = tok ']'
 
-jsonString :: Parser String
-jsonString = tok '"' *> many jsonChar <* charP '"' <* ws
-  where
-    jsonChar = (charP '\\' *> escapeSeq)
-        <|> satisfy (\c -> c /= '"' && c /= '\\')
-    escapeSeq = ('"' <$ charP '"') <|>
+jsonEscapeSeq :: Parser Char
+jsonEscapeSeq = ('"' <$ charP '"') <|>
                 ('\\' <$ charP '\\') <|>
                 ('/' <$ charP '/') <|>
                 ('\b' <$ charP 'b') <|>
@@ -54,6 +50,13 @@ jsonString = tok '"' *> many jsonChar <* charP '"' <* ws
                 ('\n' <$ charP 'n') <|>
                 ('\r' <$ charP 'r') <|>
                 ('\t' <$ charP 't')
+
+jsonChar :: Parser Char
+jsonChar = (charP '\\' *> jsonEscapeSeq)
+    <|> satisfy (\c -> c /= '"' && c /= '\\')
+
+jsonString :: Parser String
+jsonString = tok '"' *> many jsonChar <* charP '"' <* ws
 
 jsonKv :: String -> Parser a -> Parser a
 jsonKv key parser = do
@@ -133,12 +136,11 @@ jsonInline :: Parser Inline
 jsonInline = (Str <$> jsonString) <|> jsonObjectInline
 
 jsonObjectInline :: Parser Inline
-jsonObjectInline = lbrace *> jsonObjectInlineContent
+jsonObjectInline = lbrace *> jsonObjectInlineContent <* rbrace
 
-jsonObjectInlineContent :: Parser Inline
-jsonObjectInlineContent = do
-    key <- jsonString <* colon
-    res <- case key of
+parseInlineContent :: String -> Parser Inline
+parseInlineContent key =
+    case key of
         "bold"      -> Bold <$> jsonStringOrInlineList
         "italic"    -> Italic <$> jsonStringOrInlineList
         "underline" -> Underline <$> jsonStringOrInlineList
@@ -147,8 +149,11 @@ jsonObjectInlineContent = do
         "image"     -> jsonImage
         "quote"     -> Quote <$> jsonStringOrInlineList
         _           -> empty
-    rbrace
-    pure res
+
+jsonObjectInlineContent :: Parser Inline
+jsonObjectInlineContent = do
+    key <- jsonString <* colon
+    parseInlineContent key
 
 jsonStringOrInlineList :: Parser [Inline]
 jsonStringOrInlineList = strToInline <$> jsonString
