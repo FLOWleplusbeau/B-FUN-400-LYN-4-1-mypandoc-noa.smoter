@@ -14,11 +14,11 @@ import Core.Ast
 import Core.Library (traceP, Parser(..), eof)
 
 import Parser.Markdown (mdDocument)
--- import Parser.Json (jsonHeader, jsonBlocks)
+import Parser.Json (jsonDocument)
 import Parser.XML (xmlDocument)
 
 parserDocument :: FileType -> Parser Document
--- parserDocument JSON = jsonDocument <* eof
+parserDocument JSON = jsonDocument
 parserDocument Markdown = mdDocument <* eof
 parserDocument XML = xmlDocument <* eof
 
