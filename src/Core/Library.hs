@@ -173,7 +173,7 @@ betweenConsume open close p = do
 -- 3.4 manyTill : parse a string until another string
 manyTill :: Parser a -> Parser end -> Parser [a]
 manyTill p end = go
-  where go = (end $> []) <|> ((:) <$> p <*> go)
+  where go = (end *> pure []) <|> ((:) <$> p <*> go)
 
 -- 3.4.1 takeTill : parse a string until another string without consum the last string
 takeTill :: Parser end -> Parser String

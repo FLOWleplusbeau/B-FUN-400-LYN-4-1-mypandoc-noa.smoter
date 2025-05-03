@@ -150,7 +150,11 @@ mdCodeBlock = do
   _ <- closeFence
   pure $ CodeBlock lang content
   where
-    openFence = stringP "```" *> takeTill newline <* newline
+    openFence = do
+      _ <- stringP "```"
+      langId <- takeTill newline
+      _ <- newline
+      pure $ trim langId
     closeFence = stringP "```" <* (newline <|> lookAhead eof)
 
 mdPara :: Parser Block
