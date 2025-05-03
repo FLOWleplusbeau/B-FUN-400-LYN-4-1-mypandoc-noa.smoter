@@ -244,7 +244,7 @@ parseOrderedList = do
 parseUnorderedList :: Parser Block
 parseUnorderedList = do
   contents <- parseListContents
-  pure $ BulletList contents
+  pure $ BulletList 0 contents
 
 -- Parse the content of a bullet list
 xmlBulletList :: Parser Block

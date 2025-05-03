@@ -71,7 +71,7 @@ renderBlock (CodeBlock lang content) =
               "\"content\": \"" ++ escapeString content ++ "\"") ++ "\n}") ++
     "}"
 
-renderBlock (BulletList items) =
+renderBlock (BulletList 0 items) =
     "{\n" ++
     indent 4 ("\"list\": [\n" ++
         indent 4 (intercalateCommas (map renderListItem items)) ++ "\n]") ++
