@@ -103,8 +103,8 @@ inlineFirstChar _ = Nothing
 needsSpace :: Inline -> Inline -> Bool
 needsSpace x y = case (inlineLastChar x, inlineFirstChar y) of
     (Just lastX, Just firstY) ->
-        lastX /= ' ' &&                 -- Don't add space if first ends with space
-        firstY /= ' ' &&                -- Don't add space if second starts with space
-        not (lastX `elem` "([{\"'`") && -- Don't add space if first ends with opening bracket/quote
-        not (firstY `elem` ")]}\"'`.,!?;:") -- Don't add space if second starts with closing bracket/quote/punctuation
-    _ -> False -- If can't determine chars, default to no space
+        lastX /= ' ' &&
+        firstY /= ' ' &&
+        not (lastX `elem` "([{\"'`") &&
+        not (firstY `elem` ")]}\"'`.,!?;:")
+    _ -> False
