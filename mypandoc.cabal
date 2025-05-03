@@ -28,20 +28,15 @@ library
       Conf
       Core.Ast
       Core.Library
+      Parser.Parsing
       Parser.Json
       Parser.Markdown
-      Parser.Parsing
       Parser.XML
       Render.Rendering
       Render.Utils
       Render.Markdown
       Render.Json
       Render.XML
-      
-  other-modules:
-      Paths_mypandoc
-  autogen-modules:
-      Paths_mypandoc
   hs-source-dirs:
       src
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
