@@ -11,8 +11,9 @@ module Render.Rendering
 import Core.Ast
 import Render.Markdown
 import Render.Json
+import Render.XML
 
 renderDocument :: Document -> FileType -> String
 renderDocument doc Markdown = renderMarkdown doc
-renderDocument doc XML = show doc
+renderDocument doc XML = renderXml doc
 renderDocument doc JSON = renderJson doc
