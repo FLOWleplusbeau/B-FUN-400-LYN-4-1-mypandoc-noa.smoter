@@ -109,43 +109,53 @@ renderInlineJsonItem :: Inline -> String
 renderInlineJsonItem (Str s) = "\"" ++ escapeString s ++ "\""
 renderInlineJsonItem inline = renderCompactInline inline
 
--- Helper function to safely get head of list
-safeHead :: String -> Maybe Char
-safeHead [] = Nothing
-safeHead (x:_) = Just x
+-- Renders the content of Bold, Italic, etc., as the appropriate JSON value
+renderInlinesAsJsonValue :: [Inline] -> String
+renderInlinesAsJsonValue [Str s] = "\"" ++ escapeString s ++ "\""
+-- Handle cases like [Bold [...]] correctly as a nested object
+renderInlinesAsJsonValue [inline@(Str _)] = renderCompactInline inline -- Should ideally not be needed due to first case
+renderInlinesAsJsonValue [inline] = renderCompactInline inline
+-- Render lists of inlines as a JSON array
+renderInlinesAsJsonValue inlines = renderInlinesAsArrayValue inlines
+
+-- Renders a list of inlines as a JSON array value string
+renderInlinesAsArrayValue :: [Inline] -> String
+renderInlinesAsArrayValue inlines =
+    "[\n" ++
+    indent 4 (intercalateCommas (map renderInlineJsonItem inlines)) ++
+    "\n]"
 
 renderCompactInline :: Inline -> String
 renderCompactInline (Bold inlines) =
-    "{\n    \"bold\": \"" ++ renderInlines inlines ++ "\"\n}"
+    "{\n    \"bold\": " ++ renderInlinesAsJsonValue inlines ++ "\n}"
 renderCompactInline (Italic inlines) =
-    "{\n    \"italic\": \"" ++ renderInlines inlines ++ "\"\n}"
+    "{\n    \"italic\": " ++ renderInlinesAsJsonValue inlines ++ "\n}"
 renderCompactInline (Underline inlines) =
-    "{\n    \"underline\": \"" ++ renderInlines inlines ++ "\" \n}"
+    -- Note: Added missing space before closing quote if value is string
+    "{\n    \"underline\": " ++ renderInlinesAsJsonValue inlines ++ "\n}"
 renderCompactInline (CodeInline code) =
     "{\n    \"code\": \"" ++ escapeString code ++ "\"\n}"
 renderCompactInline (Link inlines url) = renderLink inlines url
 renderCompactInline (Image inlines url) = renderImage inlines url
 renderCompactInline (Quote inlines) =
-    "{\n    \"quote\": \"" ++ renderInlines inlines ++ "\"\n}"
-renderCompactInline (Str s) = "\"" ++ escapeString s ++ "\""
+    "{\n    \"quote\": " ++ renderInlinesAsJsonValue inlines ++ "\n}"
+renderCompactInline (Str s) = "\"" ++ escapeString s ++ "\"" -- Fallback, should be handled by renderInlineJsonItem
 
 renderLink :: [Inline] -> String -> String
 renderLink inlines url =
-    "{\n" ++
-    indent 4 ("\"link\": {\n" ++
-        indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
-                "\"content\": [\"" ++ renderInlines inlines ++ "\"]") ++
-        "}") ++
-    "}"
+    let urlPart = "\"url\": \"" ++ escapeString url ++ "\""
+        contentPart = "\"content\": " ++ renderInlinesAsArrayValue inlines
+        innerJson = indent 4 (urlPart ++ ",\n" ++ contentPart)
+        linkObject = "\"link\": {\n" ++ innerJson ++ "\n}"
+    in "{\n" ++ indent 4 linkObject ++ "\n}"
 
 renderImage :: [Inline] -> String -> String
 renderImage inlines url =
-    "{\n" ++
-    indent 4 ("\"image\": {\n" ++
-        indent 4 ("\"url\": \"" ++ escapeString url ++ "\",\n" ++
-                "\"alt\": [\"" ++ renderInlines inlines ++ "\"]") ++
-        "}") ++
-    "}"
+    let urlPart = "\"url\": \"" ++ escapeString url ++ "\""
+        altPart = "\"alt\": " ++ renderInlinesAsArrayValue inlines
+        innerJson = indent 4 (urlPart ++ ",\n" ++ altPart)
+        imageObject = "\"image\": {\n" ++ innerJson ++ "\n}"
+    in "{\n" ++ indent 4 imageObject ++ "\n}"
 
 renderInlines :: [Inline] -> String
 renderInlines [] = ""
@@ -206,3 +216,8 @@ escapeString = concatMap escapeChar
 
 renderInlinesOpt :: Maybe [Inline] -> String
 renderInlinesOpt = renderInlines . fromMaybe []
+
+-- Helper function to safely get head of list
+safeHead :: String -> Maybe Char
+safeHead [] = Nothing
+safeHead (x:_) = Just x
