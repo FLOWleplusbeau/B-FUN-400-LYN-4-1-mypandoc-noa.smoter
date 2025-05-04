@@ -67,11 +67,10 @@ renderListItem indentLevel blocks =
 -- Helper function to determine if space is needed between inlines
 needsSpace :: Inline -> Inline -> Bool
 needsSpace x y = case (renderInline x, renderInline y) of
-    (s1@(_:_), s2@(_:_)) -> 
+    (s1@(_:_), (c2:_)) ->
         let lastC = last s1
-            firstC = head s2
-        in not (isSpace lastC || lastC `elem` "([{") && 
-               not (isSpace firstC || firstC `elem` ")]}.,!?;:")
+        in not (isSpace lastC || lastC `elem` "([{") &&
+               not (isSpace c2 || c2 `elem` ")]}.,!?;:")
     _ -> False
 
 renderInlines :: [Inline] -> String
