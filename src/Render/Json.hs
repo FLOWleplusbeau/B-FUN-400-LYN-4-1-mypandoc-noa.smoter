@@ -154,7 +154,7 @@ renderInlines (x:y:xs) = renderInline x ++
     (if needsSpaceInline x y then " " else "") ++ renderInlines (y:xs)
 
 renderInline :: Inline -> String
-renderInline (Str s) = s
+renderInline (Str s) = escapeString s
 renderInline (Bold inlines) = "{\"bold\": " ++ renderInlines inlines ++ "}"
 renderInline (Italic inlines) = "{\"italic\": " ++ renderInlines inlines ++ "}"
 renderInline (Underline inlines) = "{\"underline\": "

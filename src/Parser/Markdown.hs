@@ -79,7 +79,8 @@ mdHeader = between fence fence $ do
   pure Header { title = t, authors = a, date = d }
 
 mdBlocks :: Parser [Block]
-mdBlocks = skipEmptyLines *> many (mdBlock <* skipEmptyLines)
+mdBlocks = skipEmptyLines *>
+  (adjustSectionHierarchy 0 <$> many (mdBlock <* skipEmptyLines))
 
 mdBlock :: Parser Block
 mdBlock =
@@ -248,7 +249,8 @@ listItem base = consumeBulletPrefix base >> parseItemContentAndSublist base
 
 mdInline :: Parser Inline
 mdInline = -- traceP "mdInline" $
-    mdBold
+    mdBoldItalic
+    <|> mdBold
     <|> mdItalic
     <|> mdUnderline
     <|> mdCodeInline
@@ -263,6 +265,12 @@ mdBold = -- traceP "mdBold" $
   Bold <$> betweenConsume
     (stringP "**")
     (stringP "**")
+    (many mdInline)
+
+mdBoldItalic :: Parser Inline
+mdBoldItalic = Bold . (:[]) . Italic <$> betweenConsume
+    (stringP "***")
+    (stringP "***")
     (many mdInline)
 
 mdItalic :: Parser Inline

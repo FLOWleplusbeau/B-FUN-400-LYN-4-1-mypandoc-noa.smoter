@@ -9,6 +9,7 @@ module Render.XML (renderXml) where
 
 import Core.Ast
 import Prelude hiding (concatMap)
+import Data.Char (isSpace)
 
 indent :: Int -> String -> String
 indent n s = replicate (n * 4) ' ' ++ s
@@ -65,25 +66,13 @@ renderListItem indentLevel blocks =
 
 -- Helper function to determine if space is needed between inlines
 needsSpace :: Inline -> Inline -> Bool
-needsSpace (Str s1) (Str s2) = not (null s1) && not (null s2) && 
-                               last s1 /= ' ' && 
-                               case s2 of
-                                 (c:_) -> c /= ' ' &&
-                                         not (last s1 `elem` ".,!?;:") &&
-                                         not (c `elem` ".,!?;:")
-                                 [] -> False
-needsSpace (Str s1) _ = not (null s1) && last s1 /= ' ' &&
-                       not (last s1 `elem` ".,!?;:")
-needsSpace _ (Str s2) = case s2 of
-                         (c:_) -> c /= ' ' && not (c `elem` ".,!?;:")
-                         [] -> False
-needsSpace (Bold _) (Bold _) = False
-needsSpace (Italic _) (Italic _) = False
-needsSpace (CodeInline _) (CodeInline _) = False
-needsSpace (Link _ _) (Link _ _) = False
-needsSpace (Image _ _) (Image _ _) = False
-needsSpace (Quote _) (Quote _) = False
-needsSpace _ _ = True
+needsSpace x y = case (renderInline x, renderInline y) of
+    (s1@(_:_), s2@(_:_)) -> 
+        let lastC = last s1
+            firstC = head s2
+        in not (isSpace lastC || lastC `elem` "([{") && 
+               not (isSpace firstC || firstC `elem` ")]}.,!?;:")
+    _ -> False
 
 renderInlines :: [Inline] -> String
 renderInlines [] = ""
