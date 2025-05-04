@@ -76,7 +76,9 @@ mdHeader = between fence fence $ do
   let t = maybe [] strToInline (extractMeta "title" raw)
       a = fmap strToInline (extractMeta "author" raw)
       d = extractMeta "date" raw
-  pure Header { title = t, authors = a, date = d }
+  if null t
+    then Parser $ const Nothing
+    else pure Header { title = t, authors = a, date = d }
 
 mdBlocks :: Parser [Block]
 mdBlocks = skipEmptyLines *>
