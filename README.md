@@ -221,7 +221,9 @@ Common errors:
 | **Total** | **64/66** | **97%** |
 
 ### 🎨 Coding Style
-- **0 coding style errors** - All source code follows Epitech C Coding Style guidelines
+|Fatal|Major|Minor|Info|
+|-----|-----|-----|----|
+| 0| 0| 0| 0|
 
 ## 📄 License
 
